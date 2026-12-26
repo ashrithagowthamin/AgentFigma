@@ -1,0 +1,16 @@
+# Install torch and torchvision first (see README.md, they are installed from the CPU index), then:
+transformers>=4.45
+peft>=0.13
+accelerate>=0.34
+safetensors
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart
+pillow
+numpy
+requests
+pytest
+httpx
+google-genai
+pytesseract
+python-dotenv
