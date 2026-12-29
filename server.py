@@ -22,6 +22,7 @@ Settings are read from environment variables (all optional):
     MOCK=1                     skip the model and return fake answers (for building and testing the interface)
     HOST=127.0.0.1  PORT=8000  CORS_ORIGINS=*   MAX_UPLOAD_MB=10   MAX_QUEUE=3   LOG_QUESTIONS=0
 """
+import csv
 import io
 import os
 import re
@@ -48,7 +49,7 @@ import report_pipeline
 
 MOCK = os.getenv("MOCK", "0") == "1"
 DQA_BACKEND = os.getenv("DQA_BACKEND", "mock" if MOCK else "local").strip().lower()
-DQA_REPORT_BACKEND = os.getenv("DQA_REPORT_BACKEND", "auto").strip().lower()
+DQA_REPORT_BACKEND = os.getenv("DQA_REPORT_BACKEND", "local").strip().lower()
 if DQA_BACKEND not in {"local", "gemini", "mock"}:
     raise ValueError("DQA_BACKEND must be local, gemini, or mock")
 if DQA_REPORT_BACKEND not in {"auto", "gemini", "local", "ocr"}:
@@ -68,6 +69,8 @@ MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 MAX_QUEUE = int(os.getenv("MAX_QUEUE", "3"))
 LOG_QUESTIONS = os.getenv("LOG_QUESTIONS", "0") == "1"
 MAX_QUESTION_CHARS = 300
+SAMPLE_DIR = os.path.join(HERE, "static", "samples")
+SAMPLE_QUESTIONS = os.path.join(HERE, "dataset", "questions.csv")
 
 ABS = "<no answer>"
 SYSTEM_HINT = "Answer the question about the image briefly. If the answer is not visible, reply <no answer>."  # same prompt as training
@@ -258,6 +261,41 @@ def health():
             "report_backend": report_backend}
 
 
+def _sample_key(name):
+    return re.sub(r"[^a-z0-9.]", "", os.path.basename(name).lower())
+
+
+@app.get("/samples")
+def samples():
+    """Return local sample screenshots and prompt suggestions without exposing answer labels."""
+    questions = {}
+    if os.path.isfile(SAMPLE_QUESTIONS):
+        try:
+            with open(SAMPLE_QUESTIONS, newline="", encoding="utf-8-sig") as f:
+                for row in csv.DictReader(f):
+                    name, prompt = row.get("image", "").strip(), row.get("question", "").strip()
+                    # Blank/FILL IN rows are unfinished annotations, not useful prompt examples.
+                    if name and prompt and row.get("answer", "").strip():
+                        questions.setdefault(_sample_key(name), []).append(prompt)
+        except (OSError, csv.Error):
+            questions = {}
+    result = []
+    if os.path.isdir(SAMPLE_DIR):
+        for name in sorted(os.listdir(SAMPLE_DIR), key=str.casefold):
+            if not name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                continue
+            path = os.path.join(SAMPLE_DIR, name)
+            try:
+                with Image.open(path) as image:
+                    width, height = image.size
+            except Exception:
+                continue
+            label = os.path.splitext(name)[0].replace("_", " ")
+            result.append({"filename": name, "label": label, "width": width, "height": height,
+                           "questions": questions.get(_sample_key(name), [])})
+    return {"samples": result, "count": len(result)}
+
+
 @app.post("/ask")
 async def ask(image: UploadFile = File(...), question: str = Form(...),
               tau: float = Form(TAU, ge=0.0, le=1.0), mode: str = Form("vqa")):
@@ -300,9 +338,13 @@ async def ask(image: UploadFile = File(...), question: str = Form(...),
                 report = await run_in_threadpool(
                     report_pipeline.generate_report, image_bytes, q,
                     backend=DQA_REPORT_BACKEND, local_fn=_local_report_fn)
+                json_report = report_pipeline.to_json_report(
+                    report["report"], report["structure"], report["validation"],
+                    image_name=os.path.basename(image.filename or "dashboard-image"))
                 result = {"relevant": True, "status": "Report", "answer": report["report_markdown"],
                           "confidence": None, "seconds": report["elapsed_s"], "mode": mode, "tau": tau,
                           "report_markdown": report["report_markdown"], "report": report["report"],
+                          "json_report": json_report,
                           "structure": report["structure"], "validation": report["validation"],
                           "backend": report["backend"], "model": report["model"],
                           "elapsed_s": report["elapsed_s"], "cached": report.get("cached", False)}

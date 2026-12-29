@@ -192,17 +192,32 @@ EXTRACT_SYSTEM = ("You extract the structure of dashboard screenshots exactly as
 EXTRACT_SCHEMA = """Return JSON with exactly these keys:
 {
  "title": "dashboard title or null",
+ "company": "company name only if visible, otherwise null",
+ "page": "page or section name only if visible, otherwise null",
+ "selected_period": "visible date/period filter or null",
+ "user": {"name": "visible signed-in user name or null"},
+ "navigation": ["visible navigation labels, in order"],
  "filters": ["visible filters, date ranges, selected options"],
- "kpis": [{"id": "K1", "label": "...", "value": "... exactly as shown", "change": "... or null"}],
+ "kpis": [{"id": "K1", "label": "...", "value": "... exactly as shown", "change": "... or null",
+           "bounds": {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}}],
  "charts": [{"id": "C1", "title": "...", "type": "bar|line|pie|table|map|other",
              "x_axis": "...", "y_axis": "...", "legend": ["..."],
              "key_values": [{"label": "...", "value": "..."}],
-             "trend": "up|down|flat|mixed|unclear", "estimated": true}],
- "tables": [{"id": "T1", "title": "...", "columns": ["..."], "rows": [["..."]]}],
+             "trend": "up|down|flat|mixed|unclear", "estimated": true,
+             "bounds": {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}}],
+ "tables": [{"id": "T1", "title": "...", "columns": ["..."], "rows": [["..."]],
+             "bounds": {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}}],
+ "components": [{"id": "W1", "type": "gauge|list|form|workflow|text|other", "title": "... or null",
+                 "text": "visible text or null", "fields": [{"label": "...", "value": "..."}],
+                 "items": ["..."], "bounds": {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}}],
+ "additional_features": {"global_search": true, "notifications": true,
+                          "user_profile": true, "ask_ava_assistant": true},
  "other_text": ["any other notable visible text"]
 }
 Use ids K1, K2.. / C1, C2.. / T1, T2.. in order of appearance. Set "estimated": true when chart values are read
-visually off bars/lines rather than printed labels. Only list values you can read."""
+visually off bars/lines rather than printed labels. Component bounds use normalized image coordinates from 0 to 1;
+set bounds to null when uncertain. Set feature flags only when the UI visibly shows the feature; otherwise use null.
+Do not infer company, user, values, or controls from context. Only list values you can read."""
 
 REASON_SYSTEM = ("You write factual analysis of a dashboard using ONLY the provided structure JSON. "
                  "Never introduce numbers that are not in the JSON unless you computed them from it. Output JSON only.")
@@ -236,9 +251,18 @@ def _clean_structure(obj):
     """Normalise whatever the model returned into the expected shape."""
     if not isinstance(obj, dict):
         return None
+    user = obj.get("user") if isinstance(obj.get("user"), dict) else {}
+    features = obj.get("additional_features") if isinstance(obj.get("additional_features"), dict) else {}
     s = {"title": obj.get("title") if isinstance(obj.get("title"), str) else None,
+         "company": obj.get("company") if isinstance(obj.get("company"), str) else None,
+         "page": obj.get("page") if isinstance(obj.get("page"), str) else None,
+         "selected_period": obj.get("selected_period") if isinstance(obj.get("selected_period"), str) else None,
+         "user": {"name": user.get("name") if isinstance(user.get("name"), str) else None},
+         "navigation": [str(x) for x in obj.get("navigation", []) if x] if isinstance(obj.get("navigation"), list) else [],
+         "additional_features": {k: features.get(k) if isinstance(features.get(k), bool) else None
+                                 for k in ("global_search", "notifications", "user_profile", "ask_ava_assistant")},
          "filters": [str(x) for x in obj.get("filters", []) if x] if isinstance(obj.get("filters"), list) else [],
-         "kpis": [], "charts": [], "tables": [],
+         "kpis": [], "charts": [], "tables": [], "components": [],
          "other_text": [str(x) for x in obj.get("other_text", []) if x] if isinstance(obj.get("other_text"), list) else []}
     for key, prefix in (("kpis", "K"), ("charts", "C"), ("tables", "T")):
         items = obj.get(key)
@@ -247,7 +271,13 @@ def _clean_structure(obj):
                 it = dict(it)
                 it["id"] = f"{prefix}{i + 1}"                       # ids are assigned by us, never trusted
                 s[key].append(it)
-    if not (s["kpis"] or s["charts"] or s["tables"] or s["title"]):
+    items = obj.get("components")
+    if isinstance(items, list):
+        for i, item in enumerate(x for x in items if isinstance(x, dict)):
+            it = dict(item)
+            it["id"] = f"W{i + 1}"
+            s["components"].append(it)
+    if not (s["kpis"] or s["charts"] or s["tables"] or s["components"] or s["title"] or s["navigation"]):
         return None
     return s
 
@@ -354,6 +384,110 @@ def render_markdown(r):
     if r.get("caveats"):
         L += ["## Caveats"] + [f"- {c}" for c in r["caveats"]] + [""]
     return "\n".join(L).strip()
+
+
+def to_json_report(report, structure=None, validation=None, image_name=None):
+    """Map the extracted structure to the stable, domain-neutral DashboardQA JSON format."""
+    report = report if isinstance(report, dict) else {}
+    structure = structure if isinstance(structure, dict) else report
+    validation = validation if isinstance(validation, dict) else {}
+
+    def text_or_none(value):
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    def clean_bounds(value):
+        if not isinstance(value, dict):
+            return None
+        try:
+            x, y = float(value["x"]), float(value["y"])
+            w, h = float(value["width"]), float(value["height"])
+        except (KeyError, TypeError, ValueError):
+            return None
+        if not all(0 <= n <= 1 for n in (x, y, w, h)) or x + w > 1.01 or y + h > 1.01:
+            return None
+        return {"x": round(x, 4), "y": round(y, 4), "width": round(w, 4), "height": round(h, 4)}
+
+    kpis = []
+    widgets = []
+    for i, item in enumerate(structure.get("kpis", [])):
+        if not isinstance(item, dict):
+            continue
+        kpi = {"id": item.get("id") or f"K{i + 1}", "title": text_or_none(item.get("label")),
+               "value": item.get("value"), "currency": item.get("currency"), "unit": item.get("unit"),
+               "change": item.get("change"), "verified": item.get("verified")}
+        kpis.append(kpi)
+        widgets.append({"id": kpi["id"], "type": "kpi", "title": kpi["title"],
+                        "bounds": clean_bounds(item.get("bounds"))})
+
+    charts = []
+    for i, item in enumerate(structure.get("charts", [])):
+        if not isinstance(item, dict):
+            continue
+        chart = dict(item)
+        chart["id"] = item.get("id") or f"C{i + 1}"
+        charts.append(chart)
+        widgets.append({"id": chart["id"], "type": "chart", "title": text_or_none(item.get("title")),
+                        "bounds": clean_bounds(item.get("bounds")), "estimated": bool(item.get("estimated", False))})
+
+    tables = []
+    for i, item in enumerate(structure.get("tables", [])):
+        if not isinstance(item, dict):
+            continue
+        columns = [str(c) for c in item.get("columns", [])] if isinstance(item.get("columns"), list) else []
+        rows = item.get("rows", []) if isinstance(item.get("rows"), list) else []
+        records = []
+        for row in rows:
+            if isinstance(row, dict):
+                records.append(row)
+            elif isinstance(row, (list, tuple)):
+                records.append({columns[j] if j < len(columns) else f"column_{j + 1}": value
+                                for j, value in enumerate(row)})
+        table = {"id": item.get("id") or f"T{i + 1}", "title": text_or_none(item.get("title")),
+                 "filters": item.get("filters", []) if isinstance(item.get("filters"), list) else [],
+                 "columns": columns, "records": records, "rows": rows,
+                 "bounds": clean_bounds(item.get("bounds"))}
+        tables.append(table)
+        widgets.append({"id": table["id"], "type": "table", "title": table["title"],
+                        "bounds": table["bounds"]})
+
+    components = []
+    for i, item in enumerate(structure.get("components", [])):
+        if not isinstance(item, dict):
+            continue
+        component = dict(item)
+        component["id"] = item.get("id") or f"W{i + 1}"
+        component["bounds"] = clean_bounds(item.get("bounds"))
+        components.append(component)
+        widgets.append({"id": component["id"], "type": text_or_none(item.get("type")) or "other",
+                        "title": text_or_none(item.get("title")), "bounds": component["bounds"]})
+
+    user = structure.get("user") if isinstance(structure.get("user"), dict) else {}
+    features = structure.get("additional_features") if isinstance(structure.get("additional_features"), dict) else {}
+    return {
+        "schema_version": "1.0",
+        "source": {"filename": os.path.basename(image_name) if image_name else None,
+                   "image_processing": "in_memory"},
+        "dashboard": {"title": text_or_none(structure.get("title")),
+                      "company": text_or_none(structure.get("company")),
+                      "page": text_or_none(structure.get("page")),
+                      "selected_period": text_or_none(structure.get("selected_period")),
+                      "user": {"name": text_or_none(user.get("name"))}},
+        "navigation": structure.get("navigation", []) if isinstance(structure.get("navigation"), list) else [],
+        "filters": structure.get("filters", []) if isinstance(structure.get("filters"), list) else [],
+        "kpi_cards": kpis,
+        "charts": charts,
+        "tables": tables,
+        "components": components,
+        "additional_features": {key: features.get(key) if isinstance(features.get(key), bool) else None
+                                for key in ("global_search", "notifications", "user_profile", "ask_ava_assistant")},
+        "layout": {"grid_columns": 12, "widgets": widgets,
+                   "mapping_note": "Grid coordinates are included only when the model returned valid normalized bounds."},
+        "summary": text_or_none(report.get("summary")),
+        "insights": report.get("insights", []) if isinstance(report.get("insights"), list) else [],
+        "caveats": report.get("caveats", []) if isinstance(report.get("caveats"), list) else [],
+        "validation": validation,
+        "other_text": structure.get("other_text", []) if isinstance(structure.get("other_text"), list) else []
+    }
 
 
 # ================================================================ orchestration

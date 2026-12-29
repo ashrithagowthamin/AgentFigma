@@ -1,0 +1,226 @@
+image,question,answer,type,confidence
+01_Operational_Dashboard.png,What is the total number of claims?,"12,428",number,high
+01_Operational_Dashboard.png,What is the approval rate?,72%,number,high
+01_Operational_Dashboard.png,How many reviews are pending?,214,number,medium
+01_Operational_Dashboard.png,What is the status of claim CLM10247?,Pending,status,medium
+01_Operational_Dashboard.png,What is the status of claim CLM10248?,Rejected,status,medium
+01_Operational_Dashboard.png,Who is the member for claim CLM10246?,Priya Verma,text,medium
+01_Operational_Dashboard.png,What type of claim is CLM10245?,Hospitalization,text,medium
+01_Operational_Dashboard.png,Who is the logged-in user?,Ananya Kapoor,text,high
+01_Operational_Dashboard.png,How many providers are onboarded?,<no answer>,unanswerable,medium
+03_Claims_Kanban.png,What is the amount of claim CLM10252?,"12,500",number,medium
+03_Claims_Kanban.png,Which member has claim CLM10249?,Aditya Rao,text,medium
+03_Claims_Kanban.png,What is the amount of claim CLM10241?,"27,600",number,medium
+03_Claims_Kanban.png,Who is the member for claim CLM10251?,Neha Gupta,text,medium
+03_Claims_Kanban.png,What is the due date of claim CLM10240?,<no answer>,unanswerable,medium
+04_Claim_Document_Details.png,What is the name of the hospital on the bill?,Apollo Hospitals,text,high
+04_Claim_Document_Details.png,What is the patient name?,Rahul Sharma,text,high
+04_Claim_Document_Details.png,What are the room charges?,"25,000",number,high
+04_Claim_Document_Details.png,What is the total bill amount?,"90,000",number,high
+04_Claim_Document_Details.png,What is the claim amount?,"75,000",number,medium
+04_Claim_Document_Details.png,What is the date on the bill?,12-04-2024,date,medium
+04_Claim_Document_Details.png,What is the discharge date?,<no answer>,unanswerable,medium
+09_Member_Details.png,What is the member ID?,MB667990,id,high
+09_Member_Details.png,What is the member's age?,34,number,medium
+09_Member_Details.png,Until when is the policy valid?,31 Dec 2025,date,high
+09_Member_Details.png,What is the member's email?,rahul.sharma@email.com,text,high
+09_Member_Details.png,What is the type of policy POL123457?,OPD,text,medium
+09_Member_Details.png,What is the start date of policy POL123458?,01 Apr 2024,date,medium
+09_Member_Details.png,What is the status of policy POL123456?,Active,status,medium
+09_Member_Details.png,What is the Day Care coverage?,1.5L,number,medium
+09_Member_Details.png,What is the member's blood group?,<no answer>,unanswerable,high
+10_Member_Profile.png,What is the member ID?,MB678901,id,high
+10_Member_Profile.png,What is the date of birth?,18 Aug 1996,date,medium
+10_Member_Profile.png,What is the member's email?,priya.verma@email.com,text,high
+10_Member_Profile.png,What is the status of claim CLM10274?,Under Review,status,medium
+10_Member_Profile.png,What is the amount of claim CLM10246?,"12,000",number,medium
+10_Member_Profile.png,What type of claim is CLM10260?,OPD,text,medium
+10_Member_Profile.png,What is the member's home address?,<no answer>,unanswerable,high
+11_Underwriting_Form.png,What is the applicant's full name?,Priya Nair,text,high
+11_Underwriting_Form.png,What is the applicant's date of birth?,12 May 1990,date,high
+11_Underwriting_Form.png,What is the applicant's occupation?,IT Consultant,text,high
+11_Underwriting_Form.png,What is the annual income?,"18,00,000",number,high
+11_Underwriting_Form.png,What is the applicant's phone number?,<no answer>,unanswerable,high
+12_Underwriting_Risk_AI.png,What is the applicant's name?,Amit Kulkarni,text,high
+12_Underwriting_Risk_AI.png,What is the applicant's age?,32,number,high
+12_Underwriting_Risk_AI.png,What is the AI risk score?,72,number,medium
+12_Underwriting_Risk_AI.png,What is the final recommendation?,Approve,text,medium
+12_Underwriting_Risk_AI.png,What is the applicant's occupation?,Software Engineer,text,high
+12_Underwriting_Risk_AI.png,What is the applicant's blood pressure?,<no answer>,unanswerable,high
+13_Underwriting_Side_By_Side.png,What is the plan type?,Family Floater,text,high
+13_Underwriting_Side_By_Side.png,What is the sum insured?,"10,00,000",number,high
+13_Underwriting_Side_By_Side.png,What is the age?,28,number,high
+13_Underwriting_Side_By_Side.png,What is the annual income?,"18,00,000",number,high
+13_Underwriting_Side_By_Side.png,Is there a previous hospitalization?,Yes,text,medium
+14_Underwriting_Compact.png,What is the plan type?,Family Floater,text,high
+14_Underwriting_Compact.png,What is the age?,28,number,high
+14_Underwriting_Compact.png,What is the sum insured?,"10,00,000",number,high
+14_Underwriting_Compact.png,What is the gender?,Female,text,medium
+14_Underwriting_Compact.png,How many previous claims are there?,1,number,medium
+16_Claims_Analytics.png,What is the approval rate?,72%,number,high
+16_Claims_Analytics.png,What is the rejection rate?,5.6%,number,high
+16_Claims_Analytics.png,What is the total number of claims?,"12,428",number,high
+16_Claims_Analytics.png,How many hospitalization claims are there?,"5,583",number,medium
+16_Claims_Analytics.png,What share of claims are hospitalization?,45%,number,medium
+16_Claims_Analytics.png,How many maternity claims are there?,"1,242",number,medium
+16_Claims_Analytics.png,What is the total premium revenue?,<no answer>,unanswerable,high
+17_Analytics_Alternative.png,How many claims are shown?,12.4K,number,high
+17_Analytics_Alternative.png,What is the payout amount?,24.5Cr,number,high
+17_Analytics_Alternative.png,How many members are shown?,1.2M,number,high
+17_Analytics_Alternative.png,What is the approval rate?,<no answer>,unanswerable,high
+03.png,What is the total number of providers?,"2,345",number,high
+03.png,How many providers are in-network?,"1,980",number,high
+03.png,How many providers are out-of-network?,365,number,high
+03.png,What percentage of providers are in-network?,84.4%,number,high
+03.png,How many credentialing items are pending?,128,number,medium
+03.png,Who is the network manager?,Sneha Iyer,text,high
+03.png,What is the average provider rating?,<no answer>,unanswerable,high
+05.png,How many messages are in the All tab?,12,number,medium
+05.png,How many messages are in the Claims tab?,4,number,medium
+05.png,Which claim was submitted for member R. Patel?,CLM10256,id,high
+05.png,"Which hospital was paid 12,450?",City Care Hospital,text,high
+05.png,Which claim is flagged for fraud risk?,CLM10238,id,high
+05.png,Who is the logged-in user?,Neha Kapoor,text,high
+05.png,When is the system maintenance scheduled?,"Apr 15, 2024",date,high
+05.png,How many unread messages are from the Finance team?,<no answer>,unanswerable,high
+06.png,What is the organization name?,HealthMetrics Insurance,text,high
+06.png,What is the time zone?,(GMT+05:30) India Standard Time,text,high
+06.png,What is the date format?,DD/MM/YYYY,text,high
+06.png,What is the default dashboard?,Claims Dashboard,text,high
+06.png,Who is the logged-in user?,Arjun Rao,text,high
+06.png,What is the minimum password length?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_50_12 PM.png",What is the title of the dashboard?,Executive Dashboard,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_12 PM.png",What is the name of the company?,EverHealth Insurance,text,high
+"ChatGPT Image Sep 23, 2026, 02_50_12 PM.png",What is the total number of members?,1.24M,number,medium
+"ChatGPT Image Sep 23, 2026, 02_50_12 PM.png",What is the net profit margin?,14.6 Cr,number,medium
+"ChatGPT Image Sep 23, 2026, 02_50_12 PM.png",How many providers are in the network?,<no answer>,unanswerable,medium
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",What is the title of the page?,Audit Logs,text,high
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",How many audit log entries are there in total?,"1,542",number,high
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",Who is the logged-in user?,Akhil Kumar,text,high
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",Which user exported a report?,k.nair,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",What action did s.verma perform?,Created policy,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png","Who logged in on Apr 12, 10:32?",r.agarwal,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_29 PM.png",What is the IP address of user r.agarwal?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",How many users are there in total?,68,number,high
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the role of P. Mehta?,Claims Reviewer,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the department of K. Nair?,Finance,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the role of M. Das?,Support Executive,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the department of S. Verma?,Underwriting,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the status of K. Nair?,Inactive,status,medium
+"ChatGPT Image Sep 23, 2026, 02_50_35 PM.png",What is the email address of S. Verma?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_50_41 PM.png",What is the size of Claim Documents.pdf?,3.4 MB,number,medium
+"ChatGPT Image Sep 23, 2026, 02_50_41 PM.png",What is the size of Regulatory Documents.pdf?,890 KB,number,medium
+"ChatGPT Image Sep 23, 2026, 02_50_41 PM.png",What is the size of Internal Reports.pdf?,1.6 MB,number,medium
+"ChatGPT Image Sep 23, 2026, 02_50_41 PM.png",Which file is 1.2 MB?,Policy Document.pdf,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_41 PM.png",Who uploaded Policy Document.pdf?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_50_48 PM.png",Which claim was newly submitted?,CLM10245,id,medium
+"ChatGPT Image Sep 23, 2026, 02_50_48 PM.png",Which hospital has pending provider credentialing?,Sunrise Hospital,text,high
+"ChatGPT Image Sep 23, 2026, 02_50_48 PM.png",Which claim has a high fraud risk?,CLM10238,id,medium
+"ChatGPT Image Sep 23, 2026, 02_50_48 PM.png",Who is the member for claim CLM10238?,P. Singh,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_48 PM.png",How many unread notifications are there?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",What is the subject of ticket TKT1004?,Premium discrepancy,text,medium
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",What is the status of ticket TKT1004?,Resolved,status,medium
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",What is the priority of ticket TKT1003?,High,status,medium
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",What is the status of ticket TKT1002?,In Progress,status,medium
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",How many tickets are there in total?,42,number,high
+"ChatGPT Image Sep 23, 2026, 02_50_54 PM.png",Who is ticket TKT1001 assigned to?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_51_04 PM.png",What is the status of IRDAI Reporting?,On Track,status,medium
+"ChatGPT Image Sep 23, 2026, 02_51_04 PM.png",How many members are missing KYC?,12,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_04 PM.png",When was the delayed claim settlement alert?,"Apr 15, 2024",date,medium
+"ChatGPT Image Sep 23, 2026, 02_51_04 PM.png",What is the alert about the policy document?,Policy document mismatch,text,medium
+"ChatGPT Image Sep 23, 2026, 02_51_04 PM.png",Who is the compliance officer?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the outstanding payable amount?,4.2 Cr,number,high
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the TAT breach count?,12,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the payment mode for claim CLM10332?,RTGS,text,medium
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the payment mode for claim CLM10334?,IMPS,text,medium
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the amount of claim CLM10333?,"60,000",number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",What is the status of claim CLM10331?,Settled,status,medium
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",How many records are there in total?,96,number,high
+"ChatGPT Image Sep 23, 2026, 02_51_09 PM.png",Who approved claim CLM10331?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",How many IPD claims are there?,"12,530",number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",What is the claim amount for Maternity?,54 Cr,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",What share of claims is OPD?,32%,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",What percentage of claims are approved?,62%,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",What percentage of claims are pending?,16%,number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",How many Day Care claims are there?,"6,110",number,medium
+"ChatGPT Image Sep 23, 2026, 02_51_17 PM.png",What is the average claim processing time?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",What is the risk score?,0.87,number,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",What is the claim ID?,CLM10238,id,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",What is the claim amount?,"7,52,000",number,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",Who is the member?,P. Singh,text,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",What is the claim type?,Hospitalization,text,high
+"ChatGPT Image Sep 23, 2026, 02_51_24 PM.png",Which hospital submitted the claim?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",In which city is Apollo Hospitals?,Hyderabad,text,high
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",What is the specialty of KIMS Hospitals?,Orthopaedics,text,medium
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",What is the specialty of Continental Hospitals?,Neurology,text,medium
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",What is the status of Care Hospitals?,Pending,status,medium
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",How many providers are there in total?,312,number,high
+"ChatGPT Image Sep 23, 2026, 02_51_34 PM.png",What is the rating of Apollo Hospitals?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",Who is the member for policy POL76555?,S. Reddy,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",What is the status of policy POL76556?,Lapsed,status,medium
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",What is the sum insured of policy POL76568?,"20,00,000",number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",What is the type of policy POL76554?,Family,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",What is the type of policy POL76555?,Individual,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",How many policies are there in total?,"1,284",number,high
+"ChatGPT Image Sep 23, 2026, 02_52_01 PM.png",What is the premium of policy POL76554?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",How many applications are there?,"1,842",number,high
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",How many applications are approved?,"1,320",number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",How many applications are declined?,342,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",How many applications are pending?,180,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",What percentage of applications are low risk?,52%,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",Who is the applicant for APP1002?,K. Rao,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",What is the status of APP1003?,Declined,status,medium
+"ChatGPT Image Sep 23, 2026, 02_52_11 PM.png",What is the average processing time?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What is the total number of members?,"1,24,532",number,high
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What is the claims count year to date?,"48,231",number,high
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What is the premium revenue this month?,320 Cr,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What percentage of claims are approved?,58.2%,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What is the status of claim CLM10242?,In Review,status,medium
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",Who is the member for claim CLM10241?,T. Sharma,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",What is the amount of claim CLM10344?,"1,20,000",number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_17 PM.png",How many providers are in the network?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",How many claims are there in total?,248,number,high
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",What is the amount of claim CLM10242?,"60,000",number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",What is the received date of claim CLM10241?,"Apr 08, 2024",date,medium
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",What is the status of claim CLM10242?,In Review,status,medium
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",Who is the member for claim CLM10243?,P. Singh,text,medium
+"ChatGPT Image Sep 23, 2026, 02_52_22 PM.png",Who reviewed claim CLM10242?,<no answer>,unanswerable,high
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",What is the member ID?,M123456789,id,high
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",What is the claim amount?,"75,000",number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",What is the date of service?,"Apr 10, 2024",date,high
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",What is the size of Hospital Bill.pdf?,2.4 MB,number,medium
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",How many documents are attached?,3,number,high
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",What is the claim type?,Hospitalization,text,high
+"ChatGPT Image Sep 23, 2026, 02_52_28 PM.png",Who is the assigned reviewer?,<no answer>,unanswerable,high
+01.png,What is the title of this page?,,text,FILL IN
+01.png,What is the name of the application?,,text,FILL IN
+02.png,What is the title of this page?,,text,FILL IN
+02.png,What is the name of the application?,,text,FILL IN
+02_Claim_Review_Card.png,What is the title of this page?,,text,FILL IN
+02_Claim_Review_Card.png,What is the name of the application?,,text,FILL IN
+05_Claim_Workflow_Timeline.png,What is the title of this page?,,text,FILL IN
+05_Claim_Workflow_Timeline.png,What is the name of the application?,,text,FILL IN
+06_Policy_List.png,What is the title of this page?,,text,FILL IN
+06_Policy_List.png,What is the name of the application?,,text,FILL IN
+07_Policy_Cards.png,What is the title of this page?,,text,FILL IN
+07_Policy_Cards.png,What is the name of the application?,,text,FILL IN
+08_Policy_Modern.png,What is the title of this page?,,text,FILL IN
+08_Policy_Modern.png,What is the name of the application?,,text,FILL IN
+15_Provider_Network_Map.png,What is the title of this page?,,text,FILL IN
+15_Provider_Network_Map.png,What is the name of the application?,,text,FILL IN
+18_Internal_Chat.png,What is the title of this page?,,text,FILL IN
+18_Internal_Chat.png,What is the name of the application?,,text,FILL IN
+19_Notifications.png,What is the title of this page?,,text,FILL IN
+19_Notifications.png,What is the name of the application?,,text,FILL IN
+20_Login.png,What is the title of this page?,,text,FILL IN
+20_Login.png,What is the name of the application?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_50_23 PM.png",What is the title of this page?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_50_23 PM.png",What is the name of the application?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_51_29 PM.png",What is the title of this page?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_51_29 PM.png",What is the name of the application?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_51_55 PM.png",What is the title of this page?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_51_55 PM.png",What is the name of the application?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_52_06 PM.png",What is the title of this page?,,text,FILL IN
+"ChatGPT Image Sep 23, 2026, 02_52_06 PM.png",What is the name of the application?,,text,FILL IN
+04.png,What is the title of this page?,,text,FILL IN
+04.png,What is the name of the application?,,text,FILL IN

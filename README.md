@@ -1,7 +1,9 @@
 # DashboardQA on a normal computer (no GPU)
 
 Upload a dashboard screenshot, type a question, get the answer, or "Irrelevant" when the answer is not on the screen.
-The default question-answering backend is Qwen2-VL-2B with your fine-tuned adapter on CPU. Optionally, you can use Google's Gemini API for question answering and structured Design Reports.
+The default question-answering and structured-report backend is Qwen2-VL-2B with your fine-tuned adapter on CPU. Reports are generated locally by default. Gemini remains an optional backend only when explicitly selected.
+
+The app also includes a local screenshot gallery, dataset question suggestions, structured JSON report export, and a print layout that can be saved as PDF from the browser.
 
 **What to expect:** CPU response time depends heavily on the computer, image, and answer length. It can take from under a minute to a few minutes; the page shows a timer. The first question after starting is slower.
 
@@ -43,29 +45,24 @@ pip install -r requirements.txt
 ```
 If you see an error that mentions `torchao`, run `pip uninstall -y torchao` and try again.
 
-## Step 3: Try the interface first, without the model (1 minute)
-This uses fake answers so you can check that everything works before downloading 4.4 GB.
-```
-set MOCK=1            (Windows cmd)       $env:MOCK=1          (PowerShell)       export MOCK=1     (macOS/Linux)
-python server.py
-```
-Open http://127.0.0.1:8000, upload any image and ask "What is the approval rate?" (answered) and "Describe the mood of the artist" (irrelevant).
-Stop the server with Ctrl+C. Run `pytest -q` to check the server and offline pipeline tests.
-
-## Step 4: Start the real model
-Close the terminal setting from Step 3 (open a new one), then:
+## Step 3: Start the real model
+Start the application with the real Qwen2-VL model and your LoRA adapter:
 * **Windows:** double-click `run.bat`
 * **macOS / Linux:** `./run.sh`
 
 The first start downloads the model (4.4 GB) and loads it, which takes a few minutes. Wait for
 `Model ready in ... s`, then open http://127.0.0.1:8000. The status dot at the top turns green.
 
-## Step 5: Use it
+## Step 4: Use it
 1. Drop in a dashboard image.
 2. Ask using the same words as on the screen ("Member ID", not "membership number"), or use the voice button if your browser supports speech recognition.
 3. The optional auto-run checkbox submits the recognized prompt when speaking ends. In Brave, the first use may prompt you to install its English speech model (about 700 MB); allow the download, then click **Speak** again. After that, Brave can transcribe English offline. Allow microphone access for `127.0.0.1`. Other browsers may use an online speech service.
-4. Choose **Design Report** for a clear summary of the image's apparent purpose, visible section labels, readable metric values, and clear trends or comparisons. The report flags details it cannot read and does not invent missing data. Check important values against the image.
+4. Choose **Design Report + JSON** and click **Generate Structured JSON Report**. The readable report and its machine-readable JSON appear in the results panel. The JSON follows the documented 12-column schema. Use **Download JSON** to save the JSON file, or **Save PDF (Report + JSON)** and choose Save as PDF in the browser. The report flags details it cannot read and does not invent missing data. Check important values against the image.
 5. Adjust the abstention threshold: cautious declines more uncertain answers; permissive answers more often but may be less reliable.
+
+Choose one of the bundled **Sample screens** to load a dataset screenshot. Its nonblank labeled questions appear as prompt suggestions; the answer labels stay in the local CSV and are not sent to the browser. Voice input works with both question and report prompts.
+
+The JSON format is documented by [`schemas/dashboard-report.schema.json`](schemas/dashboard-report.schema.json). It uses generic dashboard fields so it can represent claims, policies, analytics, forms, tables, and other screen types without adding payroll-only fields to unrelated screenshots. The 12-column grid is declared in the report, and widget bounds are included only when the model returns valid normalized coordinates.
 
 Ask one thing at a time. Avoid calculations ("total of approved claims") and general knowledge: the model is weak at counting and
 adding, and those questions are declined.
@@ -91,7 +88,7 @@ Gemini is optional. Get an API key at [Google AI Studio](https://aistudio.google
 
 For an existing installation, activate `.venv` and run `pip install -r requirements.txt` once to install the Gemini SDK and optional OCR Python package. The local model and adapter do not require a Gemini key.
 
-`DQA_BACKEND` selects the Ask Question backend: `local` (default), `gemini`, or `mock`. `DQA_REPORT_BACKEND` selects Design Report: `auto` (default; Gemini when configured, otherwise local, then OCR-only fallback), `gemini`, `local`, or `ocr`. Explicit Gemini mode needs a configured key. Gemini requests send the uploaded image to Google's API; the page shows a privacy notice when Gemini is active. Free-tier model access and request/token limits vary by model and project, and can change; check Google's [current Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing).
+`DQA_BACKEND` selects the Ask Question backend: `local` (default), `gemini`, or `mock`. `DQA_REPORT_BACKEND` selects Design Report: `local` (default), `gemini`, or `ocr`. Explicit Gemini mode needs a configured key. Gemini requests send the uploaded image to Google's API; the page shows a privacy notice when Gemini is active. Free-tier model access and request/token limits vary by model and project, and can change; check Google's [current Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing).
 
 The OCR check is optional. Install the Tesseract OCR application separately from the Python requirements. On Windows, install a Tesseract build such as the [UB Mannheim installer](https://github.com/UB-Mannheim/tesseract/wiki), then set `TESSERACT_CMD` in `.env` to the installed `tesseract.exe` path. Without Tesseract, the Gemini and local vision models still work, but OCR verification and the OCR-only report have less information.
 
@@ -100,7 +97,7 @@ Example `.env` settings:
 ```dotenv
 GEMINI_API_KEY=your-key-here
 DQA_BACKEND=gemini
-DQA_REPORT_BACKEND=auto
+DQA_REPORT_BACKEND=local
 # TESSERACT_CMD=C:\\Program Files\\Tesseract-OCR\\tesseract.exe
 ```
 
@@ -118,7 +115,7 @@ DQA_REPORT_BACKEND=auto
 ## Building the interface with Antigravity
 1. Open this folder in Antigravity.
 2. Paste the contents of `ANTIGRAVITY_PROMPT.md` as the task.
-3. Tell it to use `MOCK=1` so it never has to load the model.
+3. Keep the real local Qwen2-VL + LoRA backend enabled; do not set `MOCK=1`.
 4. Review what it changed. The prompt tells it not to touch the model code or the API.
 
 ## Privacy

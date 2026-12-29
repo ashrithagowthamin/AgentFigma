@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dashboardqa.local/schemas/dashboard-report-1.0.json",
+  "title": "DashboardQA structured dashboard report",
+  "type": "object",
+  "required": ["schema_version", "source", "dashboard", "navigation", "kpi_cards", "charts", "tables", "layout"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "source": {
+      "type": "object",
+      "properties": {"filename": {"type": ["string", "null"]}, "image_processing": {"const": "in_memory"}},
+      "required": ["filename", "image_processing"],
+      "additionalProperties": false
+    },
+    "dashboard": {
+      "type": "object",
+      "properties": {
+        "title": {"type": ["string", "null"]},
+        "company": {"type": ["string", "null"]},
+        "page": {"type": ["string", "null"]},
+        "selected_period": {"type": ["string", "null"]},
+        "user": {"type": "object", "properties": {"name": {"type": ["string", "null"]}}, "required": ["name"]}
+      },
+      "required": ["title", "company", "page", "selected_period", "user"]
+    },
+    "navigation": {"type": "array", "items": {"type": "string"}},
+    "filters": {"type": "array", "items": {"type": "string"}},
+    "kpi_cards": {
+      "type": "array",
+      "items": {"type": "object", "required": ["title", "value"], "properties": {
+        "id": {"type": "string"}, "title": {"type": ["string", "null"]},
+        "value": {}, "currency": {"type": ["string", "null"]}, "unit": {"type": ["string", "null"]},
+        "change": {}, "verified": {"type": ["boolean", "null"]}
+      }}
+    },
+    "charts": {"type": "array", "items": {"type": "object"}},
+    "tables": {"type": "array", "items": {"type": "object"}},
+    "components": {"type": "array", "items": {"type": "object"}},
+    "additional_features": {"type": "object", "properties": {
+      "global_search": {"type": ["boolean", "null"]}, "notifications": {"type": ["boolean", "null"]},
+      "user_profile": {"type": ["boolean", "null"]}, "ask_ava_assistant": {"type": ["boolean", "null"]}
+    }},
+    "layout": {"type": "object", "required": ["grid_columns", "widgets"], "properties": {
+      "grid_columns": {"const": 12}, "mapping_note": {"type": "string"},
+      "widgets": {"type": "array", "items": {"type": "object", "required": ["id", "type", "bounds"], "properties": {
+        "id": {"type": "string"}, "type": {"type": "string"}, "title": {"type": ["string", "null"]},
+        "bounds": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["x", "y", "width", "height"], "properties": {
+          "x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1},
+          "width": {"type": "number", "minimum": 0, "maximum": 1}, "height": {"type": "number", "minimum": 0, "maximum": 1}
+        }}]}
+      }}}
+    }},
+    "summary": {"type": ["string", "null"]},
+    "insights": {"type": "array", "items": {"type": "object"}},
+    "caveats": {"type": "array", "items": {"type": "string"}},
+    "validation": {"type": "object"},
+    "other_text": {"type": "array", "items": {"type": "string"}}
+  }
+}
