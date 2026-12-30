@@ -61,6 +61,7 @@ MAX_IMAGE_TOKENS = int(os.getenv("MAX_IMAGE_TOKENS", "640"))
 MIN_IMAGE_TOKENS = 128
 MAX_NEW_TOKENS = int(os.getenv("MAX_NEW_TOKENS", "32"))
 DESIGN_REPORT_MAX_NEW_TOKENS = int(os.getenv("DESIGN_REPORT_MAX_NEW_TOKENS", "24"))
+REPORT_STRUCTURE_MAX_TOKENS = int(os.getenv("REPORT_STRUCTURE_MAX_TOKENS", "512"))
 THREADS = int(os.getenv("THREADS", str(os.cpu_count() or 4)))
 DTYPE = os.getenv("DTYPE", "float32")
 HOST = os.getenv("HOST", "127.0.0.1")
@@ -203,7 +204,7 @@ def _local_report_fn(image_bytes, prompt):
         kwargs["images"] = [img]
     enc = processor(**kwargs)
     with LOCK, torch.inference_mode():
-        seq = model.generate(**enc, max_new_tokens=512, do_sample=False, use_cache=True)
+        seq = model.generate(**enc, max_new_tokens=REPORT_STRUCTURE_MAX_TOKENS, do_sample=False, use_cache=True)
     return processor.batch_decode(seq[:, enc.input_ids.shape[1]:], skip_special_tokens=True)[0].strip()
 
 

@@ -404,7 +404,10 @@ function renderListSection(parent, title, entries, format) {
 function renderStructuredReport(j) {
   const report = j.report;
   const result = $("result"); result.replaceChildren();
-  result.appendChild(node("span", "Design report", "badge ok"));
+  const extractionStatus = j.json_report?.extraction?.status || "complete";
+  const extractionLabel = extractionStatus === "partial" ? "Partial JSON · recovered fields"
+    : extractionStatus === "ocr_fallback" ? "OCR-only fallback" : "Structured JSON · complete";
+  result.appendChild(node("span", extractionLabel, `badge ${extractionStatus === "complete" ? "ok" : "warn"}`));
   if (!report || typeof report !== "object") {
     result.appendChild(node("div", j.report_markdown || j.answer || "No report was returned.", "report-text"));
   } else {

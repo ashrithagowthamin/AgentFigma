@@ -75,6 +75,7 @@ You can also ask from the command line: `python ask_cli.py path\to\image.png "Wh
 | `TAU` | 0.5 | Decline when the model's chance of "no answer" is above this. Lower = declines more. |
 | `MAX_IMAGE_TOKENS` | 640 | Image detail. 400 is about 40% faster but small text gets harder to read. 640 is what was tested. |
 | `MAX_NEW_TOKENS` | 32 | Longest answer |
+| `REPORT_STRUCTURE_MAX_TOKENS` | 512 | Maximum tokens for JSON extraction. Larger values allow longer reports but take more time. |
 | `THREADS` | all cores | CPU threads. Close other programs for more speed. |
 | `DTYPE` | float32 | `bfloat16` halves the memory, but is only fast on newer CPUs |
 | `ADAPTER_DIR` | `./adapter` | Where the adapter is |

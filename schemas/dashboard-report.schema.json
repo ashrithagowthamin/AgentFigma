@@ -51,6 +51,9 @@
       }}}
     }},
     "summary": {"type": ["string", "null"]},
+    "extraction": {"type": "object", "required": ["status"], "properties": {
+      "status": {"enum": ["complete", "partial", "ocr_fallback"]}
+    }},
     "insights": {"type": "array", "items": {"type": "object"}},
     "caveats": {"type": "array", "items": {"type": "string"}},
     "validation": {"type": "object"},

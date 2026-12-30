@@ -217,7 +217,9 @@ EXTRACT_SCHEMA = """Return JSON with exactly these keys:
 Use ids K1, K2.. / C1, C2.. / T1, T2.. in order of appearance. Set "estimated": true when chart values are read
 visually off bars/lines rather than printed labels. Component bounds use normalized image coordinates from 0 to 1;
 set bounds to null when uncertain. Set feature flags only when the UI visibly shows the feature; otherwise use null.
-Do not infer company, user, values, or controls from context. Only list values you can read."""
+Return compact JSON only, without Markdown or explanation. Include every top-level key; use empty arrays for
+categories that are not present and null for unreadable values. Do not infer company, user, values, or controls
+from context. Only list values you can read."""
 
 REASON_SYSTEM = ("You write factual analysis of a dashboard using ONLY the provided structure JSON. "
                  "Never introduce numbers that are not in the JSON unless you computed them from it. Output JSON only.")
@@ -245,6 +247,77 @@ def structure_from_layout(layout):
             for i, p in enumerate(layout["pairs"][:MAX_KPIS_OCR_ONLY])]
     return {"title": layout["title"], "filters": [], "kpis": kpis, "charts": [], "tables": [],
             "other_text": []}
+
+
+def _parse_extraction_json(raw):
+    """Parse a full extraction, or preserve complete values from truncated JSON."""
+    parsed = dp._parse_json(raw)
+    if isinstance(parsed, dict):
+        return parsed, "complete"
+    text = str(raw or "").strip()
+    start = text.find("{")
+    if start < 0:
+        return None, "unavailable"
+    decoder = json.JSONDecoder()
+    recovered, position = {}, start + 1
+
+    def skip_space(pos):
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        return pos
+
+    def array_prefix(pos):
+        if pos >= len(text) or text[pos] != "[":
+            return None
+        items, pos = [], pos + 1
+        while True:
+            pos = skip_space(pos)
+            if pos >= len(text):
+                return items or None
+            if text[pos] == "]":
+                return items
+            if text[pos] == ",":
+                pos += 1
+                continue
+            try:
+                item, end = decoder.raw_decode(text, pos)
+            except json.JSONDecodeError:
+                return items or None
+            items.append(item)
+            pos = skip_space(end)
+            if pos < len(text) and text[pos] == ",":
+                pos += 1
+            elif pos < len(text) and text[pos] == "]":
+                return items
+            else:
+                return items or None
+
+    while True:
+        position = skip_space(position)
+        while position < len(text) and text[position] == ",":
+            position = skip_space(position + 1)
+        if position >= len(text) or text[position] == "}":
+            break
+        try:
+            key, key_end = decoder.raw_decode(text, position)
+        except json.JSONDecodeError:
+            break
+        if not isinstance(key, str):
+            break
+        position = skip_space(key_end)
+        if position >= len(text) or text[position] != ":":
+            break
+        position = skip_space(position + 1)
+        try:
+            value, end = decoder.raw_decode(text, position)
+        except json.JSONDecodeError:
+            value = array_prefix(position)
+            if value is not None:
+                recovered[key] = value
+            break
+        recovered[key] = value
+        position = end
+    return (recovered, "partial") if recovered else (None, "unavailable")
 
 
 def _clean_structure(obj):
@@ -483,6 +556,7 @@ def to_json_report(report, structure=None, validation=None, image_name=None):
         "layout": {"grid_columns": 12, "widgets": widgets,
                    "mapping_note": "Grid coordinates are included only when the model returned valid normalized bounds."},
         "summary": text_or_none(report.get("summary")),
+        "extraction": {"status": report.get("extraction_status", "complete")},
         "insights": report.get("insights", []) if isinstance(report.get("insights"), list) else [],
         "caveats": report.get("caveats", []) if isinstance(report.get("caveats"), list) else [],
         "validation": validation,
@@ -515,18 +589,20 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
     _, _, img = dp.prepare_image(image_bytes)
     layout = layout_from_image(img)
     caveats, model, structure, used = [], None, None, chosen
+    extraction_status = "unavailable"
 
     def run_llm(fn, name):
         prompt = f"{EXTRACT_SCHEMA}\n\n" + (
             f"OCR text (use it to read exact numbers and labels; the image is the source of truth):\n"
             f"{layout['text'][:dp.OCR_MAX_CHARS]}\n" if layout["text"] else "")
         raw = fn(image_bytes, prompt, EXTRACT_SYSTEM) if name == "gemini" else fn(image_bytes, EXTRACT_SYSTEM + "\n\n" + prompt)
-        return dp._parse_json(raw)
+        return _parse_extraction_json(raw)
 
     if chosen in ("gemini", "local"):
         try:
             fn = _gemini_fn if chosen == "gemini" else local_fn
-            structure = _clean_structure(run_llm(fn, chosen))
+            parsed, extraction_status = run_llm(fn, chosen)
+            structure = _clean_structure(parsed)
             if chosen == "gemini":
                 model = dp.backend_info()["model"]
             if structure is None:
@@ -537,7 +613,8 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
             caveats.append(f"Gemini unavailable ({e}); fell back.")
             if local_fn is not None:
                 try:
-                    structure = _clean_structure(run_llm(local_fn, "local"))
+                    parsed, extraction_status = run_llm(local_fn, "local")
+                    structure = _clean_structure(parsed)
                     used = "local"
                 except Exception:
                     structure = None
@@ -545,8 +622,11 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
             caveats.append(f"{chosen} backend failed ({type(e).__name__}); OCR-only extraction was used.")
     if structure is None:
         structure, used = structure_from_layout(layout), "ocr"
+        extraction_status = "ocr_fallback"
         if not layout["available"]:
             caveats.append("No OCR available and no model output: the report is mostly empty.")
+    elif extraction_status == "partial":
+        caveats.append("The model response ended before its JSON was complete. Complete fields were recovered; some later fields may be missing.")
     if used == "ocr":
         caveats.append("OCR-only report: charts and visual state (colors, selections) are not interpreted.")
 
@@ -559,7 +639,7 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
         caveats.append("Chart values marked as estimated were read visually, not from printed labels.")
 
     summary, insights = "", []
-    if used in ("gemini", "local"):
+    if used == "gemini":
         try:
             rprompt = _reason_prompt(structure, instruction)
             raw = (_gemini_fn(None, rprompt, REASON_SYSTEM) if used == "gemini"
@@ -579,6 +659,7 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
         insights = insights or i2
 
     report = dict(structure)
-    report.update({"summary": summary, "insights": insights, "caveats": list(dict.fromkeys(caveats))})
+    report.update({"summary": summary, "insights": insights, "caveats": list(dict.fromkeys(caveats)),
+                   "extraction_status": extraction_status})
     return {"report": report, "report_markdown": render_markdown(report), "structure": structure,
             "validation": validation, "backend": used, "model": model, "elapsed_s": round(time.time() - t0, 2)}
