@@ -102,6 +102,8 @@ DQA_REPORT_BACKEND=local
 # TESSERACT_CMD=C:\\Program Files\\Tesseract-OCR\\tesseract.exe
 ```
 
+`run.bat` defaults reports to the fast OCR fallback so the report button stays responsive on CPU-only machines. Set `DQA_REPORT_BACKEND=local` when you want the Qwen vision model to extract the report; that mode is slower and requires a larger report-token budget.
+
 ## Troubleshooting
 | Problem | Fix |
 |---|---|

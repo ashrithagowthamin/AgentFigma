@@ -16,6 +16,7 @@ if "%REPORT_STRUCTURE_MAX_TOKENS%"=="" set REPORT_STRUCTURE_MAX_TOKENS=16
 if "%THREADS%"=="" set THREADS=8
 if "%TAU%"=="" set TAU=0.5
 if "%ADAPTER_DIR%"=="" set ADAPTER_DIR=%~dp0adapter
+if "%DQA_REPORT_BACKEND%"=="" set DQA_REPORT_BACKEND=ocr
 echo Starting with image tokens=%MAX_IMAGE_TOKENS%, answer tokens=%MAX_NEW_TOKENS%, report tokens=%REPORT_STRUCTURE_MAX_TOKENS%, threads=%THREADS%, dtype=%DTYPE%.
 echo The first start downloads the model (about 4.4 GB) and loading takes a minute or two.
 python server.py
