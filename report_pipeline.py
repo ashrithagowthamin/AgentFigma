@@ -303,6 +303,42 @@ def _parse_extraction_json(raw):
             else:
                 return items or None
 
+    def recover_complete_objects(pos):
+        """Recover complete object items from an array whose last item is truncated."""
+        if pos >= len(text) or text[pos] != "[":
+            return None
+        objects, start, depth = [], None, 0
+        in_string, escaped = False, False
+        for i in range(pos + 1, len(text)):
+            ch = text[i]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == '"':
+                    in_string = False
+                continue
+            if ch == '"':
+                in_string = True
+            elif ch == "{":
+                if depth == 0:
+                    start = i
+                depth += 1
+            elif ch == "}" and depth:
+                depth -= 1
+                if depth == 0 and start is not None:
+                    try:
+                        item = json.loads(text[start:i + 1])
+                    except json.JSONDecodeError:
+                        item = None
+                    if isinstance(item, dict):
+                        objects.append(item)
+                    start = None
+            elif ch == "]" and depth == 0:
+                break
+        return objects or None
+
     while True:
         position = skip_space(position)
         while position < len(text) and text[position] == ",":
@@ -323,6 +359,8 @@ def _parse_extraction_json(raw):
             value, end = decoder.raw_decode(text, position)
         except json.JSONDecodeError:
             value = array_prefix(position)
+            if value is None:
+                value = recover_complete_objects(position)
             if value is not None:
                 recovered[key] = value
             break
