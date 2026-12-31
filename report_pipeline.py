@@ -258,6 +258,8 @@ charts (array of at most 4 {title,type,key_values,trend}),
 tables (array of at most 3 {title,columns,rows}),
 title, company, page, selected_period, user (object with name),
 navigation (array), filters (array), other_text (array).
+If a KPI, chart, or table is visibly present, include it; do not return an empty
+array merely because a value is unreadable. Use null for that value instead.
 Copy visible text exactly. Use null for unreadable values and [] for absent sections.
 Do not infer or calculate anything. Do not include Markdown or explanations."""
 
