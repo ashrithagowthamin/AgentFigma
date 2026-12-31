@@ -252,10 +252,12 @@ def structure_from_layout(layout):
 # Compact extraction prompt for local CPU inference. The stable JSON mapper fills
 # optional fields after extraction, so the vision model only spends tokens on
 # content that can be read from the screenshot.
-COMPACT_EXTRACT_SCHEMA = """Return JSON only with these keys: title, company, page, selected_period,
-user (object with name), navigation (array), filters (array),
-kpis (array of {label,value,change}), charts (array of {title,type,key_values,trend}),
-tables (array of {title,columns,rows}), other_text (array).
+COMPACT_EXTRACT_SCHEMA = """Return compact JSON only, in this key order:
+kpis (array of at most 6 {label,value,change}),
+charts (array of at most 4 {title,type,key_values,trend}),
+tables (array of at most 3 {title,columns,rows}),
+title, company, page, selected_period, user (object with name),
+navigation (array), filters (array), other_text (array).
 Copy visible text exactly. Use null for unreadable values and [] for absent sections.
 Do not infer or calculate anything. Do not include Markdown or explanations."""
 
