@@ -30,7 +30,8 @@
       "items": {"type": "object", "required": ["title", "value"], "properties": {
         "id": {"type": "string"}, "title": {"type": ["string", "null"]},
         "value": {}, "currency": {"type": ["string", "null"]}, "unit": {"type": ["string", "null"]},
-        "change": {}, "verified": {"type": ["boolean", "null"]}
+        "change": {}, "verified": {"type": ["boolean", "null"]},
+        "source": {"enum": ["vision_model", "ocr"]}
       }}
     },
     "charts": {"type": "array", "items": {"type": "object"}},

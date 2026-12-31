@@ -355,6 +355,49 @@ def _clean_structure(obj):
     return s
 
 
+def _augment_with_ocr(structure, layout):
+    """Add exact OCR evidence that the vision model omitted; never synthesize values."""
+    if not layout.get("available") or not isinstance(structure, dict):
+        return False
+    changed = False
+    if not structure.get("title") and layout.get("title"):
+        structure["title"] = layout["title"]
+        changed = True
+
+    # OCR only creates a KPI when it found both a nearby text label and a numeric value.
+    # Existing model entries take priority so OCR cannot overwrite a visual interpretation.
+    known_labels = {re.sub(r"[^a-z0-9]+", " ", str(k.get("label", "")).lower()).strip()
+                    for k in structure.get("kpis", []) if isinstance(k, dict)}
+    next_id = len(structure.get("kpis", [])) + 1
+    for pair in layout.get("pairs", []):
+        label = str(pair.get("label", "")).strip()
+        value = str(pair.get("value", "")).strip()
+        normalized = re.sub(r"[^a-z0-9]+", " ", label.lower()).strip()
+        if not normalized or not value or normalized in known_labels:
+            continue
+        structure.setdefault("kpis", []).append({
+            "id": f"K{next_id}", "label": label, "value": value, "change": None,
+            "source": "ocr"
+        })
+        known_labels.add(normalized)
+        next_id += 1
+        changed = True
+
+    # Preserve other legible screen text for the downloadable JSON even when it was
+    # outside the model's extraction budget. Text remains verbatim OCR evidence.
+    existing = {re.sub(r"\s+", " ", str(line)).strip().casefold()
+                for line in structure.get("other_text", [])}
+    lines = structure.setdefault("other_text", [])
+    for phrase in layout.get("phrases", []):
+        text = re.sub(r"\s+", " ", str(phrase.get("text", ""))).strip()
+        key = text.casefold()
+        if len(text) >= 3 and _has_letters(text) and key not in existing and len(lines) < 80:
+            lines.append(text)
+            existing.add(key)
+            changed = True
+    return changed
+
+
 # ================================================================ validation
 def validate_structure(structure, layout):
     """Marks each KPI verified True/False (None when OCR is unavailable). Returns summary dict."""
@@ -487,7 +530,8 @@ def to_json_report(report, structure=None, validation=None, image_name=None):
             continue
         kpi = {"id": item.get("id") or f"K{i + 1}", "title": text_or_none(item.get("label")),
                "value": item.get("value"), "currency": item.get("currency"), "unit": item.get("unit"),
-               "change": item.get("change"), "verified": item.get("verified")}
+               "change": item.get("change"), "verified": item.get("verified"),
+               "source": item.get("source") or "vision_model"}
         kpis.append(kpi)
         widgets.append({"id": kpi["id"], "type": "kpi", "title": kpi["title"],
                         "bounds": clean_bounds(item.get("bounds"))})
@@ -625,8 +669,11 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
         extraction_status = "ocr_fallback"
         if not layout["available"]:
             caveats.append("No OCR available and no model output: the report is mostly empty.")
-    elif extraction_status == "partial":
-        caveats.append("The model response ended before its JSON was complete. Complete fields were recovered; some later fields may be missing.")
+    else:
+        if _augment_with_ocr(structure, layout):
+            caveats.append("Additional labels, values, and visible text were copied from OCR where readable; check OCR-derived details against the image.")
+        if extraction_status == "partial":
+            caveats.append("The model response ended before its JSON was complete. Complete fields were recovered; some later fields may be missing.")
     if used == "ocr":
         caveats.append("OCR-only report: charts and visual state (colors, selections) are not interpreted.")
 
