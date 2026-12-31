@@ -249,6 +249,17 @@ def structure_from_layout(layout):
             "other_text": []}
 
 
+# Compact extraction prompt for local CPU inference. The stable JSON mapper fills
+# optional fields after extraction, so the vision model only spends tokens on
+# content that can be read from the screenshot.
+COMPACT_EXTRACT_SCHEMA = """Return JSON only with these keys: title, company, page, selected_period,
+user (object with name), navigation (array), filters (array),
+kpis (array of {label,value,change}), charts (array of {title,type,key_values,trend}),
+tables (array of {title,columns,rows}), other_text (array).
+Copy visible text exactly. Use null for unreadable values and [] for absent sections.
+Do not infer or calculate anything. Do not include Markdown or explanations."""
+
+
 def _parse_extraction_json(raw):
     """Parse a full extraction, or preserve complete values from truncated JSON."""
     parsed = dp._parse_json(raw)
@@ -636,7 +647,7 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
     extraction_status = "unavailable"
 
     def run_llm(fn, name):
-        prompt = f"{EXTRACT_SCHEMA}\n\n" + (
+        prompt = f"{COMPACT_EXTRACT_SCHEMA}\n\n" + (
             f"OCR text (use it to read exact numbers and labels; the image is the source of truth):\n"
             f"{layout['text'][:dp.OCR_MAX_CHARS]}\n" if layout["text"] else "")
         raw = fn(image_bytes, prompt, EXTRACT_SYSTEM) if name == "gemini" else fn(image_bytes, EXTRACT_SYSTEM + "\n\n" + prompt)
