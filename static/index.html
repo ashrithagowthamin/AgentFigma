@@ -100,6 +100,15 @@
   .stat-card .label { color:#738794; font-size:13px; } .stat-card .value { font-size:28px; font-weight:800; margin-top:8px; color:#173247; }
   .empty-state { text-align:center; padding:50px 20px; border:1px dashed #c8ded7; border-radius:14px; color:#71858d; background:#fbfefd; }
   .empty-state .empty-icon { font-size:34px; margin-bottom:10px; }
+  .top-user { display:flex; align-items:center; gap:10px; margin-left:8px; padding-left:14px; border-left:1px solid #e7efed; color:#526a74; font-size:13px; font-weight:650; }
+  .avatar { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#087e62; background:#e3f8ee; font-weight:800; }
+  .top-actions button { border-radius:9px; padding:9px 13px; font-weight:650; }
+  .top-actions button:first-child { color:#087e62; border-color:#c9e9dd; background:#f4fcf8; }
+  .status { background:#f5faf8; border:1px solid #e3eeeb; border-radius:999px; padding:7px 10px; }
+  .workspace-grid { gap:22px; } .output-column { gap:22px; }
+  .feature-strip { margin-bottom:22px; }
+  .sample-tools select, textarea, .voice-tools select, .tau-tools select { border-radius:10px; border-color:#d7e7e2; }
+  .page-section { animation:pageIn .18s ease-out; } @keyframes pageIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
   .json-preview pre { background:#102b35 !important; color:#d9f8eb; border:0 !important; }
   @media (max-width:900px) { .sidebar { width:72px; flex-basis:72px; padding:18px 8px; } .side-brand span:last-child,.side-nav button span:last-child,.side-footer { display:none; } .side-nav button { text-align:center; padding:12px 5px; } main { padding:22px 16px 35px; } .stat-grid { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:560px) { .stat-grid { grid-template-columns:1fr; } }
@@ -130,7 +139,7 @@
 <header>
   <div class="brand"><div class="brand-mark">DQ</div><div><h1>DashboardQA Studio</h1><p>Screenshot Q&amp;A · Voice input · Structured JSON · PDF export</p></div></div>
   <div class="top-actions"><button id="jsonBtn" type="button" disabled>Download JSON</button><button id="pdfBtn" type="button" disabled>Save PDF (Report + JSON)</button>
-    <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">Checking server...</span><span id="backendBadge" class="backend-badge" hidden></span></div></div>
+    <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">Checking server...</span><span id="backendBadge" class="backend-badge" hidden></span></div><div class="top-user"><span class="avatar">DQ</span><span>Local analyst</span></div></div>
 </header>
 <main>
   <section id="overviewPage" class="page-section" hidden><h1 class="page-title">Workspace overview</h1><p class="page-subtitle">Review your local dashboard analysis workspace.</p>
