@@ -263,6 +263,11 @@ array merely because a value is unreadable. Use null for that value instead.
 Copy visible text exactly. Use null for unreadable values and [] for absent sections.
 Do not infer or calculate anything. Do not include Markdown or explanations."""
 
+RECOVERY_EXTRACT_SCHEMA = """Return JSON only with exactly these keys:
+{"kpis":[{"label":"visible card label","value":"visible value or null","change":"visible change or null"}],
+ "charts":[{"title":"visible chart title","type":"bar|line|pie|map|table|other","key_values":[],"trend":"up|down|flat|mixed|unclear"}]}
+Read the uploaded dashboard image directly. Include every clearly visible KPI card and chart, even when one value is unreadable; use null for that value. Copy text exactly. Do not explain or use Markdown."""
+
 
 def _parse_extraction_json(raw):
     """Parse a full extraction, or preserve complete values from truncated JSON."""
@@ -700,6 +705,22 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
             fn = _gemini_fn if chosen == "gemini" else local_fn
             parsed, extraction_status = run_llm(fn, chosen)
             structure = _clean_structure(parsed)
+            # The fine-tuned VQA adapter can stop after returning the title or
+            # metadata. A short second pass gives it a focused opportunity to
+            # emit the sections that make a dashboard report useful.
+            if (chosen == "local" and isinstance(structure, dict)
+                    and not structure.get("kpis") and not structure.get("charts")):
+                try:
+                    retry_raw = fn(image_bytes, EXTRACT_SYSTEM + "\n\n" + RECOVERY_EXTRACT_SCHEMA)
+                    retry_parsed, retry_status = _parse_extraction_json(retry_raw)
+                    retry_structure = _clean_structure(retry_parsed)
+                    if isinstance(retry_structure, dict) and (retry_structure.get("kpis") or retry_structure.get("charts")):
+                        for key in ("kpis", "charts"):
+                            if retry_structure.get(key):
+                                structure[key] = retry_structure[key]
+                        extraction_status = "partial" if "partial" in (extraction_status, retry_status) else "complete"
+                except Exception:
+                    pass
             if chosen == "gemini":
                 model = dp.backend_info()["model"]
             if structure is None:
