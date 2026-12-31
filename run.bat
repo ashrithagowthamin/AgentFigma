@@ -12,7 +12,7 @@ set HF_HOME=%~dp0.model_cache
 if "%DTYPE%"=="" set DTYPE=bfloat16
 if "%MAX_IMAGE_TOKENS%"=="" set MAX_IMAGE_TOKENS=400
 if "%MAX_NEW_TOKENS%"=="" set MAX_NEW_TOKENS=16
-if "%REPORT_STRUCTURE_MAX_TOKENS%"=="" set REPORT_STRUCTURE_MAX_TOKENS=64
+if "%REPORT_STRUCTURE_MAX_TOKENS%"=="" set REPORT_STRUCTURE_MAX_TOKENS=16
 if "%THREADS%"=="" set THREADS=8
 if "%TAU%"=="" set TAU=0.5
 if "%ADAPTER_DIR%"=="" set ADAPTER_DIR=%~dp0adapter
