@@ -70,6 +70,39 @@
   footer { text-align:center; color:var(--sub); font-size:12.5px; padding:6px 20px 30px; }
   .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.8); display:none; align-items:center; justify-content:center; z-index:10; cursor:zoom-out; } .lightbox.on { display:flex; } .lightbox img { max-width:94vw; max-height:94vh; }
   #printArea { display:none; }
+  /* Professional application shell */
+  body { background:#f5faf9; color:#172b3a; }
+  .app-shell { min-height:100vh; display:flex; }
+  .sidebar { width:238px; flex:0 0 238px; background:#fff; border-right:1px solid #e5efed; display:flex; flex-direction:column; padding:24px 14px 16px; }
+  .side-brand { display:flex; align-items:center; gap:10px; padding:0 12px 28px; font-size:19px; font-weight:800; color:#163242; }
+  .side-mark { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#08a879,#1179a7); font-weight:800; }
+  .side-nav { display:grid; gap:5px; }
+  .side-nav button { border:0; background:transparent; color:#627786; text-align:left; padding:12px 14px; border-radius:10px; font-size:14px; font-weight:600; }
+  .side-nav button:hover,.side-nav button.active { color:#087e62; background:#e9fbf1; }
+  .side-footer { margin-top:auto; border-top:1px solid #eef3f2; padding:16px 12px 0; color:#9aa9b2; font-size:11px; }
+  .app-content { flex:1; min-width:0; }
+  header { max-width:none; margin:0; border:0; border-radius:0; box-shadow:none; border-bottom:1px solid #e5efed; padding:15px 32px; background:#fff; }
+  .brand { display:flex; } header .top-actions { width:auto; justify-content:flex-end; }
+  main { max-width:1400px; padding:30px 34px 46px; }
+  .feature-strip { border:0; box-shadow:none; background:transparent; padding:0 0 22px; }
+  .feature-tag { color:#087e62; background:#e9fbf1; border-color:#c9f1df; }
+  .card { border:1px solid #e3eeeb; border-radius:16px; box-shadow:0 10px 28px rgba(23,67,76,.055); }
+  .card h2 { color:#173247; font-size:18px; }
+  .drop { background:#fbfefd; border-color:#cce4dc; }
+  .drop:hover,.drop.over { border-color:#0a9a74; background:#effcf6; }
+  button.primary { background:#07966f; border-color:#07966f; box-shadow:0 7px 16px #07966f2b; }
+  button.primary:hover { background:#057c5d; }
+  .mode-tab.active { color:#087e62; }
+  .page-title { margin:0 0 4px; font-size:30px; letter-spacing:-.7px; }
+  .page-subtitle { color:#738794; margin:0 0 24px; }
+  .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin-bottom:18px; }
+  .stat-card { background:#fff; border:1px solid #e3eeeb; border-radius:15px; padding:18px; }
+  .stat-card .label { color:#738794; font-size:13px; } .stat-card .value { font-size:28px; font-weight:800; margin-top:8px; color:#173247; }
+  .empty-state { text-align:center; padding:50px 20px; border:1px dashed #c8ded7; border-radius:14px; color:#71858d; background:#fbfefd; }
+  .empty-state .empty-icon { font-size:34px; margin-bottom:10px; }
+  .json-preview pre { background:#102b35 !important; color:#d9f8eb; border:0 !important; }
+  @media (max-width:900px) { .sidebar { width:72px; flex-basis:72px; padding:18px 8px; } .side-brand span:last-child,.side-nav button span:last-child,.side-footer { display:none; } .side-nav button { text-align:center; padding:12px 5px; } main { padding:22px 16px 35px; } .stat-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px) { .stat-grid { grid-template-columns:1fr; } }
   @media print {
     @page { margin:16mm; }
     body { background:white; color:#172b49; }
@@ -84,12 +117,26 @@
 </style>
 </head>
 <body>
+<div class="app-shell"><aside class="sidebar" aria-label="Main navigation">
+  <div class="side-brand"><span class="side-mark">DQ</span><span>DashboardQA</span></div>
+  <nav class="side-nav">
+    <button class="active" data-page="analyze"><span>⌂</span> <span>Analyze</span></button>
+    <button data-page="overview"><span>▦</span> <span>Overview</span></button>
+    <button data-page="reports"><span>▤</span> <span>Reports</span></button>
+    <button data-page="json"><span>{ }</span> <span>JSON Workspace</span></button>
+    <button data-page="settings"><span>⚙</span> <span>Settings</span></button>
+  </nav><div class="side-footer">Local workspace<br>In-memory processing</div>
+</aside><div class="app-content">
 <header>
   <div class="brand"><div class="brand-mark">DQ</div><div><h1>DashboardQA Studio</h1><p>Screenshot Q&amp;A · Voice input · Structured JSON · PDF export</p></div></div>
   <div class="top-actions"><button id="jsonBtn" type="button" disabled>Download JSON</button><button id="pdfBtn" type="button" disabled>Save PDF (Report + JSON)</button>
     <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">Checking server...</span><span id="backendBadge" class="backend-badge" hidden></span></div></div>
 </header>
 <main>
+  <section id="overviewPage" class="page-section" hidden><h1 class="page-title">Workspace overview</h1><p class="page-subtitle">Review your local dashboard analysis workspace.</p>
+    <div class="stat-grid"><div class="stat-card"><div class="label">Images analyzed</div><div class="value" id="overviewImages">0</div></div><div class="stat-card"><div class="label">Questions asked</div><div class="value" id="overviewQuestions">0</div></div><div class="stat-card"><div class="label">Reports created</div><div class="value" id="overviewReports">0</div></div><div class="stat-card"><div class="label">Processing mode</div><div class="value" style="font-size:20px">Local</div></div></div>
+    <section class="card"><h2>What you can do</h2><div class="stat-grid"><div><b>Analyze screenshots</b><p class="hint">Upload dashboard or Figma images and inspect visible content.</p></div><div><b>Ask grounded questions</b><p class="hint">Get answers tied to the uploaded image with abstention.</p></div><div><b>Export structured work</b><p class="hint">Download JSON or print a PDF report for review.</p></div></div></section>
+  </section>
   <div class="feature-strip" aria-label="Platform capabilities">
     <div class="feature-tags"><span class="feature-tag">In-memory image processing</span><span class="feature-tag">12-column JSON layout</span><span class="feature-tag">Local screenshot dataset</span><span class="feature-tag">No Figma API required</span></div>
     <div class="session-stats" id="sessionStats">0 questions · 0 reports</div>
@@ -160,10 +207,15 @@
     <p class="hint" id="speedHint">Answers on a normal CPU can take several minutes. Check important values against the dashboard.</p>
   </section>
 
+  <section id="reportsPage" class="page-section" hidden><h1 class="page-title">Reports</h1><p class="page-subtitle">Your current report appears here after you analyze an image.</p><section class="card"><div id="reportsEmpty" class="empty-state"><div class="empty-icon">▤</div><b>No reports in this session</b><p>Upload a dashboard screenshot and choose Design Report + JSON to create one.</p><button class="primary" type="button" data-page="analyze">Start an analysis</button></div></section></section>
+  <section id="jsonPage" class="page-section" hidden><h1 class="page-title">JSON workspace</h1><p class="page-subtitle">Inspect and download the machine-readable dashboard configuration.</p><section class="card"><div id="jsonEmpty" class="empty-state"><div class="empty-icon">{ }</div><b>No JSON report yet</b><p>Generate a structured report to populate this workspace.</p></div><pre id="jsonPagePre" hidden style="white-space:pre-wrap;overflow:auto;max-height:620px;padding:22px;border-radius:12px;background:#102b35;color:#d9f8eb"></pre></section></section>
+  <section id="settingsPage" class="page-section" hidden><h1 class="page-title">Settings</h1><p class="page-subtitle">Local processing preferences and privacy controls.</p><section class="card"><h2>Processing profile</h2><div class="stat-grid"><div><div class="label">VQA backend</div><div class="value" style="font-size:20px">Local Qwen2-VL</div></div><div><div class="label">Report backend</div><div class="value" style="font-size:20px">Fast OCR fallback</div></div><div><div class="label">Storage</div><div class="value" style="font-size:20px">In memory</div></div><div><div class="label">Grid standard</div><div class="value" style="font-size:20px">12 columns</div></div></div><p class="hint">Images are processed locally and are not saved by the application. Set DQA_REPORT_BACKEND=local when you want the slower vision-model report path.</p></section></section>
+
 </main>
 <footer id="privacyFooter">Demo only. Do not upload real member or health data. Answers can be wrong: please check important values on the image.</footer>
 <div class="lightbox" id="lightbox"><img id="lightImg" alt="Enlarged dashboard image"></div>
 <section id="printArea" aria-hidden="true"><h1>DashboardQA Design Report</h1><div class="print-meta" id="printMeta"></div><img id="printImage" alt="Source dashboard screenshot"><div class="print-section"><h2>Report</h2><pre id="printMarkdown"></pre></div><div class="print-section"><h2>Machine-readable JSON</h2><pre id="printJson"></pre></div></section>
+</div></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -174,6 +226,20 @@ let file = null, url = null, busy = false, timer = null, mode = "vqa", recogniti
 let sampleCatalog = [], latestJsonReport = null, latestReportMarkdown = "";
 const drafts = { vqa: "", report: REPORT_FOCUS };
 const history = [];
+
+const analyzeOnly = [document.querySelector(".feature-strip"), document.querySelector(".workspace-grid"), ...document.querySelectorAll("main > .card")].filter(Boolean);
+function setPage(page) {
+  document.querySelectorAll(".side-nav [data-page], [data-page].primary").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  analyzeOnly.forEach(el => { el.hidden = page !== "analyze"; });
+  document.querySelectorAll(".page-section").forEach(el => { el.hidden = el.id !== `${page}Page`; });
+  if (page === "overview") {
+    $("overviewQuestions").textContent = history.filter(x => x.status !== "Report").length;
+    $("overviewReports").textContent = history.filter(x => x.status === "Report").length;
+    $("overviewImages").textContent = file ? 1 : 0;
+  }
+}
+document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => setPage(button.dataset.page)));
+setPage("analyze");
 
 function clearLatestReport() {
   latestJsonReport = null; latestReportMarkdown = "";
@@ -413,6 +479,13 @@ function renderStructuredReport(j) {
   } else {
     result.appendChild(node("h3", report.title || "Dashboard report", "report-section"));
     if (report.summary) result.appendChild(node("p", report.summary, "report-text"));
+    if (extractionStatus === "ocr_fallback" && !(report.kpis?.length || report.charts?.length || report.tables?.length || report.other_text?.length)) {
+      const notice = node("div", null, "empty-state report-section");
+      notice.appendChild(node("div", "◎", "empty-icon"));
+      notice.appendChild(node("b", "Readable content was not detected yet"));
+      notice.appendChild(node("p", "Install Tesseract and set TESSERACT_CMD, or use DQA_REPORT_BACKEND=local for the slower Qwen vision extraction. The JSON stays empty rather than inventing dashboard values."));
+      result.appendChild(notice);
+    }
     const metadata = [report.company, report.page, report.selected_period, report.user && report.user.name].filter(Boolean);
     if (metadata.length) result.appendChild(node("div", metadata.join(" · "), "hint"));
     renderListSection(result, "Navigation", report.navigation, (li, item) => li.textContent = item);
@@ -472,7 +545,9 @@ function renderStructuredReport(j) {
     const pre = node("pre", JSON.stringify(latestJsonReport, null, 2));
     pre.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:12px;background:#f5f8fc;border:1px solid var(--line);border-radius:8px;font-size:12px";
     details.appendChild(pre); result.appendChild(details);
+    $("jsonEmpty").hidden = true; $("jsonPagePre").hidden = false; $("jsonPagePre").textContent = JSON.stringify(latestJsonReport, null, 2);
   }
+  $("reportsEmpty").hidden = true;
 }
 function renderAnswer(j) {
   const result = $("result"); result.replaceChildren();
