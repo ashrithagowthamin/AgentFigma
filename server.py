@@ -61,7 +61,9 @@ MAX_IMAGE_TOKENS = int(os.getenv("MAX_IMAGE_TOKENS", "640"))
 MIN_IMAGE_TOKENS = 128
 MAX_NEW_TOKENS = int(os.getenv("MAX_NEW_TOKENS", "32"))
 DESIGN_REPORT_MAX_NEW_TOKENS = int(os.getenv("DESIGN_REPORT_MAX_NEW_TOKENS", "24"))
-REPORT_STRUCTURE_MAX_TOKENS = int(os.getenv("REPORT_STRUCTURE_MAX_TOKENS", "512"))
+# Keep local CPU reports responsive. The parser recovers complete fields from a
+# truncated response, and OCR supplementation fills readable labels/values.
+REPORT_STRUCTURE_MAX_TOKENS = int(os.getenv("REPORT_STRUCTURE_MAX_TOKENS", "192"))
 THREADS = int(os.getenv("THREADS", str(os.cpu_count() or 4)))
 DTYPE = os.getenv("DTYPE", "float32")
 HOST = os.getenv("HOST", "127.0.0.1")
