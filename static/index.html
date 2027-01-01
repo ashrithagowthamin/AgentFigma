@@ -151,7 +151,7 @@
 <main>
   <section id="overviewPage" class="page-section" hidden><h1 class="page-title">Workspace overview</h1><p class="page-subtitle">Review your local dashboard analysis workspace.</p>
     <div class="stat-grid"><div class="stat-card"><div class="label">Images analyzed</div><div class="value" id="overviewImages">0</div></div><div class="stat-card"><div class="label">Questions asked</div><div class="value" id="overviewQuestions">0</div></div><div class="stat-card"><div class="label">Reports created</div><div class="value" id="overviewReports">0</div></div><div class="stat-card"><div class="label">Processing mode</div><div class="value" style="font-size:20px">Local</div></div></div>
-    <section class="card"><h2>What you can do</h2><div class="stat-grid"><div><b>Analyze screenshots</b><p class="hint">Upload dashboard or Figma images and inspect visible content.</p></div><div><b>Ask grounded questions</b><p class="hint">Get answers tied to the uploaded image with abstention.</p></div><div><b>Export structured work</b><p class="hint">Download JSON or print a PDF report for review.</p></div></div></section>
+    <section class="card"><h2>Workspace actions</h2><div class="stat-grid"><div><b>Analyze screenshots</b><p class="hint">Upload dashboard or Figma images and inspect visible content.</p><button type="button" class="primary" data-page="analyze">Open analyzer</button></div><div><b>Review reports</b><p class="hint">Open the latest structured design report.</p><button type="button" data-page="reports">Open reports</button></div><div><b>Export structured work</b><p class="hint">Inspect JSON or save the report as PDF.</p><button type="button" data-page="json">Open JSON workspace</button></div></div></section>
   </section>
   <div class="feature-strip" aria-label="Platform capabilities">
     <div class="feature-tags"><span class="feature-tag">In-memory image processing</span><span class="feature-tag">12-column JSON layout</span><span class="feature-tag">Local screenshot dataset</span><span class="feature-tag">No Figma API required</span></div>
@@ -229,8 +229,8 @@
   </section>
 
   <section id="reportsPage" class="page-section" hidden><h1 class="page-title">Reports</h1><p class="page-subtitle">Your current report appears here after you analyze an image.</p><section class="card"><div id="reportsEmpty" class="empty-state"><div class="empty-icon">▤</div><b>No reports in this session</b><p>Upload a dashboard screenshot and choose Design Report + JSON to create one.</p><button class="primary" type="button" data-page="analyze">Start an analysis</button></div></section></section>
-  <section id="jsonPage" class="page-section" hidden><h1 class="page-title">JSON workspace</h1><p class="page-subtitle">Inspect and download the machine-readable dashboard configuration.</p><section class="card"><div id="jsonEmpty" class="empty-state"><div class="empty-icon">{ }</div><b>No JSON report yet</b><p>Generate a structured report to populate this workspace.</p></div><pre id="jsonPagePre" hidden style="white-space:pre-wrap;overflow:auto;max-height:620px;padding:22px;border-radius:12px;background:#102b35;color:#d9f8eb"></pre></section></section>
-  <section id="settingsPage" class="page-section" hidden><h1 class="page-title">Settings</h1><p class="page-subtitle">Local processing preferences and privacy controls.</p><section class="card"><h2>Processing profile</h2><div class="stat-grid"><div><div class="label">VQA backend</div><div class="value" style="font-size:20px">Local Qwen2-VL</div></div><div><div class="label">Report pipeline</div><div class="value" style="font-size:20px">Qwen + OCR verification</div></div><div><div class="label">Storage</div><div class="value" style="font-size:20px">In memory</div></div><div><div class="label">Grid standard</div><div class="value" style="font-size:20px">12 columns</div></div></div><p class="hint">Qwen identifies dashboard structure; Tesseract OCR copies readable labels and values and verifies KPI values when installed. Images remain in memory.</p></section></section>
+  <section id="jsonPage" class="page-section" hidden><h1 class="page-title">JSON workspace</h1><p class="page-subtitle">Inspect and download the machine-readable dashboard configuration.</p><section class="card"><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button id="jsonPageDownload" type="button" disabled>Download JSON</button><button id="jsonPagePdf" type="button" class="primary" disabled>Save JSON as PDF</button></div><div id="jsonEmpty" class="empty-state"><div class="empty-icon">{ }</div><b>No JSON report yet</b><p>Generate a structured report to populate this workspace.</p></div><pre id="jsonPagePre" hidden style="white-space:pre-wrap;overflow:auto;max-height:620px;padding:22px;border-radius:12px;background:#102b35;color:#d9f8eb"></pre></section></section>
+  <section id="settingsPage" class="page-section" hidden><h1 class="page-title">Settings</h1><p class="page-subtitle">Local processing preferences and privacy controls.</p><section class="card"><h2>Processing profile</h2><div class="stat-grid"><div><div class="label">VQA backend</div><div class="value" style="font-size:20px">Local Qwen2-VL</div></div><div><div class="label">Report pipeline</div><div class="value" style="font-size:20px">Qwen + OCR verification</div></div><div><div class="label">Storage</div><div class="value" style="font-size:20px">In memory</div></div><div><div class="label">Grid standard</div><div class="value" style="font-size:20px">12 columns</div></div></div><p class="hint">Qwen identifies dashboard structure; Tesseract OCR copies readable labels and values and verifies KPI values when installed. Images remain in memory.</p><button id="settingsClear" type="button">Clear current image and session history</button></section></section>
 
 </main>
 <footer id="privacyFooter">Demo only. Do not upload real member or health data. Answers can be wrong: please check important values on the image.</footer>
@@ -268,6 +268,8 @@ setPage("analyze");
 function clearLatestReport() {
   latestJsonReport = null; latestReportMarkdown = "";
   $("jsonBtn").disabled = true; $("pdfBtn").disabled = true;
+  $("jsonPageDownload").disabled = true; $("jsonPagePdf").disabled = true;
+  $("jsonEmpty").hidden = false; $("jsonPagePre").hidden = true;
 }
 
 function renderSuggestions(questions) {
@@ -598,6 +600,8 @@ function renderStructuredReport(j) {
   latestReportMarkdown = j.report_markdown || j.answer || "";
   $("jsonBtn").disabled = !latestJsonReport;
   $("pdfBtn").disabled = !latestJsonReport;
+  $("jsonPageDownload").disabled = !latestJsonReport;
+  $("jsonPagePdf").disabled = !latestJsonReport;
   if (latestJsonReport) {
     const details = document.createElement("details"); details.className = "json-preview report-section"; details.open = true;
     details.appendChild(node("summary", "Machine-readable JSON · schema 1.0"));
@@ -691,6 +695,9 @@ function printPdfReport() {
 }
 $("jsonBtn").onclick = downloadJsonReport;
 $("pdfBtn").onclick = printPdfReport;
+$("jsonPageDownload").onclick = downloadJsonReport;
+$("jsonPagePdf").onclick = printPdfReport;
+$("settingsClear").onclick = () => { clearFile(); history.length = 0; renderHistory(); renderSuggestions([]); $("result").innerHTML = '<div class="hint">Upload an image and ask a question to get started.</div>'; setPage("analyze"); };
 function renderHistory() {
   $("histSection").hidden = history.length === 0;
   const reports = history.filter(item => item.status === "Report").length;
