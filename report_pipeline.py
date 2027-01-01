@@ -587,8 +587,8 @@ def render_markdown(r):
             flag = "" if i["supported"] else " (contains a computed or unverified figure)"
             L.append(f"- ({i['kind']}) {i['text']}{cite}{flag}")
         L.append("")
-    if r.get("caveats"):
-        L += ["## Caveats"] + [f"- {c}" for c in r["caveats"]] + [""]
+    # Caveats remain available in the JSON metadata, but are intentionally
+    # omitted from the concise report/print presentation.
     return "\n".join(L).strip()
 
 
