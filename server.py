@@ -316,6 +316,18 @@ def _figma_file_key(url):
     return key, node_id.replace("-", ":") if node_id else None
 
 
+def _first_renderable_node(node):
+    if not isinstance(node, dict):
+        return None
+    if node.get("type") in {"FRAME", "COMPONENT", "INSTANCE", "SECTION"} and node.get("id"):
+        return node["id"]
+    for child in node.get("children", []) if isinstance(node.get("children"), list) else []:
+        found = _first_renderable_node(child)
+        if found:
+            return found
+    return None
+
+
 @app.post("/figma-import")
 def figma_import(payload: dict = Body(...)):
     """Download a Figma file/frame image using the server-side PAT."""
@@ -337,14 +349,14 @@ def figma_import(payload: dict = Body(...)):
                     raise HTTPException(404, "Figma file not found. Check the file URL/key and sharing permissions.")
                 raise HTTPException(meta.status_code, "Figma could not open this file.")
             document = meta.json().get("document", {})
-            pages = document.get("children", []) if isinstance(document, dict) else []
-            node_id = pages[0].get("id") if pages and isinstance(pages[0], dict) else None
+            node_id = _first_renderable_node(document)
         if not node_id:
             raise HTTPException(400, "Add a frame node-id to the Figma URL so it can be rendered.")
         rendered = requests.get(f"https://api.figma.com/v1/images/{key}", headers=headers,
                                 params={"ids": node_id, "format": "png", "scale": 1}, timeout=30)
         if rendered.status_code != 200:
-            raise HTTPException(rendered.status_code, "Figma could not render this frame.")
+            detail = rendered.json().get("err") if rendered.headers.get("content-type", "").startswith("application/json") else ""
+            raise HTTPException(rendered.status_code, f"Figma could not render node {node_id}: {detail or 'check that the node-id belongs to a visible frame.'}")
         image_url = rendered.json().get("images", {}).get(node_id)
         if not image_url:
             raise HTTPException(404, "No renderable frame was found for this Figma URL.")
