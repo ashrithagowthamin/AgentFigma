@@ -641,7 +641,8 @@ def to_json_report(report, structure=None, validation=None, image_name=None):
     return {
         "schema_version": "1.0",
         "source": {"filename": os.path.basename(image_name) if image_name else None,
-                   "image_processing": "in_memory"},
+                   "image_processing": "in_memory_ocr_verified" if validation.get("ocr_available")
+                   else "in_memory_qwen"},
         "dashboard": {"title": text_or_none(structure.get("title")),
                       "company": text_or_none(structure.get("company")),
                       "page": text_or_none(structure.get("page")),
@@ -658,7 +659,9 @@ def to_json_report(report, structure=None, validation=None, image_name=None):
         "layout": {"grid_columns": 12, "widgets": widgets,
                    "mapping_note": "Grid coordinates are included only when the model returned valid normalized bounds."},
         "summary": text_or_none(report.get("summary")),
-        "extraction": {"status": report.get("extraction_status", "complete")},
+        "extraction": {"status": report.get("extraction_status", "complete"),
+                       "ocr_available": bool(validation.get("ocr_available")),
+                       "ocr_cross_checked": bool(validation.get("ocr_available"))},
         "insights": report.get("insights", []) if isinstance(report.get("insights"), list) else [],
         "caveats": report.get("caveats", []) if isinstance(report.get("caveats"), list) else [],
         "validation": validation,
