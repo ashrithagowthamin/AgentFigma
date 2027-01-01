@@ -237,7 +237,7 @@ const EXAMPLES = ["What is the total number of claims?", "What is the approval r
 const REPORT_FOCUS = "Give a brief report on the uploaded image.";
 const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 let file = null, url = null, busy = false, timer = null, mode = "vqa", recognition = null, listening = false, voiceBusy = false;
-let sampleCatalog = [], latestJsonReport = null, latestReportMarkdown = "";
+let sampleCatalog = [], latestJsonReport = null, latestReportMarkdown = "", lastRequestKey = "";
 const drafts = { vqa: "", report: REPORT_FOCUS };
 const history = [];
 
@@ -323,7 +323,7 @@ function setFile(f, fromSample = false) {
   $("previewImg").src = url; $("fileMeta").textContent = f.name + " (" + (f.size / 1024).toFixed(0) + " KB)";
   $("preview").hidden = false; $("dropzone").hidden = true; update();
 }
-function clearFile() { clearLatestReport(); file = null; if (url) URL.revokeObjectURL(url); url = null; $("preview").hidden = true; $("dropzone").hidden = false; $("file").value = ""; update(); }
+function clearFile() { clearLatestReport(); lastRequestKey = ""; file = null; if (url) URL.revokeObjectURL(url); url = null; $("preview").hidden = true; $("dropzone").hidden = false; $("file").value = ""; update(); }
 
 async function loadSamples() {
   try {
@@ -595,6 +595,14 @@ async function ask() {
   const q = $("question").value.trim() || (mode === "report" ? REPORT_FOCUS : "");
   if (!file) { show("err", "Image required", "Upload a PNG, JPG, or WEBP image before generating a response."); return; }
   if (!q) { show("err", "Question required", "Type a question or choose a suggested question."); return; }
+  const requestKey = [mode, file.name, file.size, file.lastModified, q.toLowerCase()].join("|");
+  if (requestKey === lastRequestKey && latestJsonReport) {
+    $("result").innerHTML = "";
+    $("result").appendChild(node("div", "This report is already generated for the current image and prompt.", "hint"));
+    $("result").appendChild(node("div", "Use Download JSON or Save JSON as PDF above.", "hint"));
+    return;
+  }
+  lastRequestKey = requestKey;
   clearLatestReport();
   busy = true; update();
   const t0 = Date.now();
