@@ -52,6 +52,7 @@
   .tau-tools { display:flex; align-items:center; gap:10px; margin-top:12px; color:var(--sub); font-size:14px; }
   .report-text { white-space:pre-wrap; line-height:1.6; margin-top:10px; }
   .report-section { margin-top:16px; } .report-section h3 { font-size:16px; margin:0 0 8px; }
+  .report-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
   .report-table { width:100%; border-collapse:collapse; font-size:13px; }
   .report-table th,.report-table td { text-align:left; padding:7px; border-bottom:1px solid var(--line); vertical-align:top; }
   .verified { color:#22c55e; font-weight:700; } .unverified { color:#f59e0b; font-weight:700; }
@@ -103,6 +104,7 @@
   .top-user { display:flex; align-items:center; gap:10px; margin-left:8px; padding-left:14px; border-left:1px solid #e7efed; color:#526a74; font-size:13px; font-weight:650; }
   .avatar { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#087e62; background:#e3f8ee; font-weight:800; }
   .top-actions button { border-radius:9px; padding:9px 13px; font-weight:650; }
+  .top-actions #jsonBtn, .top-actions #pdfBtn { display:none; }
   .top-actions button:first-child { color:#087e62; border-color:#c9e9dd; background:#f4fcf8; }
   .status { background:#f5faf8; border:1px solid #e3eeeb; border-radius:999px; padding:7px 10px; }
   .workspace-grid { gap:22px; } .output-column { gap:22px; }
@@ -572,6 +574,10 @@ function renderStructuredReport(j) {
   }
   const footer = node("div", `${j.backend || "unknown"} backend · ${j.seconds ?? j.elapsed_s ?? "?"}s`, "hint");
   result.appendChild(footer);
+  const exports = node("div", null, "report-actions");
+  const download = node("button", "Download JSON"); download.type = "button"; download.onclick = downloadJsonReport;
+  const pdf = node("button", "Save JSON as PDF"); pdf.type = "button"; pdf.className = "primary"; pdf.onclick = printPdfReport;
+  exports.append(download, pdf); result.appendChild(exports);
   const copy = node("button", "Copy report"); copy.type = "button";
   copy.onclick = async () => {
     try { await navigator.clipboard.writeText(j.report_markdown || j.answer || ""); copy.textContent = "Copied"; }
