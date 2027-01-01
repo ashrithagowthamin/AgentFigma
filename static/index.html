@@ -585,7 +585,8 @@ function renderStructuredReport(j) {
       else li.appendChild(node("span", "[uncited]", "citation unverified"));
       if (finding.supported === false) li.appendChild(node("strong", " Unverified figure" , "unverified"));
     });
-    renderListSection(result, "Caveats", report.caveats, (li, item) => li.textContent = item);
+    // Keep implementation caveats in the downloadable JSON, but omit them from
+    // the concise on-screen report presentation.
   }
   const footer = node("div", `${j.backend || "unknown"} backend · ${j.seconds ?? j.elapsed_s ?? "?"}s`, "hint");
   result.appendChild(footer);
