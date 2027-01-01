@@ -28,11 +28,13 @@ import os
 import re
 import threading
 import time
+from urllib.parse import parse_qs, unquote, urlparse
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+import requests
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from starlette.concurrency import run_in_threadpool
@@ -297,6 +299,58 @@ def samples():
             result.append({"filename": name, "label": label, "width": width, "height": height,
                            "questions": questions.get(_sample_key(name), [])})
     return {"samples": result, "count": len(result)}
+
+
+def _figma_file_key(url):
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in {"http", "https"} or "figma.com" not in parsed.netloc:
+        raise ValueError("Enter a valid Figma file or design URL.")
+    parts = [unquote(p) for p in parsed.path.split("/") if p]
+    try:
+        index = next(i for i, part in enumerate(parts) if part in {"file", "design", "proto"})
+        key = parts[index + 1]
+    except (StopIteration, IndexError):
+        raise ValueError("The Figma URL does not contain a file key.")
+    node_id = parse_qs(parsed.query).get("node-id", [None])[0]
+    return key, node_id.replace("-", ":") if node_id else None
+
+
+@app.post("/figma-import")
+def figma_import(payload: dict = Body(...)):
+    """Download a Figma file/frame image using the server-side PAT."""
+    token = os.getenv("FIGMA_ACCESS_TOKEN", "").strip()
+    if not token:
+        raise HTTPException(503, "FIGMA_ACCESS_TOKEN is not configured in .env.")
+    try:
+        key, node_id = _figma_file_key(str(payload.get("url", "")))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    headers = {"X-Figma-Token": token}
+    try:
+        if not node_id:
+            meta = requests.get(f"https://api.figma.com/v1/files/{key}", headers=headers, timeout=30)
+            if meta.status_code != 200:
+                raise HTTPException(meta.status_code, "Figma could not open this file. Check sharing and token scope.")
+            document = meta.json().get("document", {})
+            pages = document.get("children", []) if isinstance(document, dict) else []
+            node_id = pages[0].get("id") if pages and isinstance(pages[0], dict) else None
+        if not node_id:
+            raise HTTPException(400, "Add a frame node-id to the Figma URL so it can be rendered.")
+        rendered = requests.get(f"https://api.figma.com/v1/images/{key}", headers=headers,
+                                params={"ids": node_id, "format": "png", "scale": 1}, timeout=30)
+        if rendered.status_code != 200:
+            raise HTTPException(rendered.status_code, "Figma could not render this frame.")
+        image_url = rendered.json().get("images", {}).get(node_id)
+        if not image_url:
+            raise HTTPException(404, "No renderable frame was found for this Figma URL.")
+        image = requests.get(image_url, timeout=60)
+        image.raise_for_status()
+    except HTTPException:
+        raise
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"Figma request failed: {exc}")
+    return Response(content=image.content, media_type="image/png",
+                    headers={"Content-Disposition": f'inline; filename="figma-{key}.png"'})
 
 
 @app.post("/ask")

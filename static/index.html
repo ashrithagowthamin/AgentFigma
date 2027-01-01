@@ -165,6 +165,11 @@
         <div class="hint">PNG, JPG or WEBP, up to 10 MB</div>
       </div>
       <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="figma-import" style="display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap">
+        <input id="figmaUrl" type="url" placeholder="Paste a Figma file or frame link" style="flex:1;min-width:220px;padding:10px;border:1px solid #d7e7e2;border-radius:10px;font:inherit">
+        <button id="figmaImportBtn" type="button">Import from Figma</button>
+      </div>
+      <div id="figmaNote" class="hint">Uses the server-side Figma token from .env. Frame links should include a node-id.</div>
       <div id="preview" class="preview" hidden>
         <img id="previewImg" alt="Preview of the uploaded dashboard">
         <div class="meta" id="fileMeta"></div>
@@ -360,6 +365,21 @@ $("dropzone").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.pre
 $("replaceBtn").onclick = () => $("file").click();
 $("removeBtn").onclick = clearFile;
 $("sampleSelect").onchange = e => chooseSample(e.target.value);
+$("figmaImportBtn").onclick = async () => {
+  const figmaUrl = $("figmaUrl").value.trim();
+  if (!figmaUrl) { $("figmaNote").textContent = "Paste a Figma file or frame URL first."; return; }
+  const button = $("figmaImportBtn"); button.disabled = true; button.textContent = "Importing...";
+  $("figmaNote").textContent = "Downloading the selected Figma frame...";
+  try {
+    const response = await fetch("/figma-import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: figmaUrl }) });
+    if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.detail || `Figma import failed (${response.status})`); }
+    const blob = await response.blob();
+    const name = (new URL(figmaUrl).pathname.split("/").filter(Boolean).pop() || "figma-design") + ".png";
+    setFile(new File([blob], name, { type: "image/png" }), false);
+    $("figmaNote").textContent = "Figma frame imported. You can now ask questions or generate a report.";
+  } catch (error) { $("figmaNote").textContent = error.message || "Figma import failed."; }
+  finally { button.disabled = false; button.textContent = "Import from Figma"; }
+};
 $("file").onchange = e => setFile(e.target.files[0]);
 ["dragenter", "dragover"].forEach(ev => $("dropzone").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => $("dropzone").addEventListener(ev, e => { e.preventDefault(); $("dropzone").classList.remove("over"); }));
