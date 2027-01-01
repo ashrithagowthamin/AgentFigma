@@ -406,8 +406,13 @@ if (!SpeechRecognitionAPI) {
           : "Speech-model download did not finish. Check your connection and Brave speech settings, then try again.";
         return "finished";
       }
-      $("voiceNote").textContent = `On-device speech is unavailable for ${lang}. Choose an English language or use Windows dictation (Win+H).`;
-      return "finished";
+      // Fall back to the browser's normal speech service when an on-device
+      // language pack is unavailable. This keeps voice usable in Chrome and
+      // Brave without requiring the optional offline model.
+      rec.processLocally = false;
+      $("voiceNote").textContent = `Offline speech is unavailable for ${lang}; trying browser speech service...`;
+      rec.start();
+      return "started";
     }
     rec.start();
     return "started";
