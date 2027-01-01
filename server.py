@@ -42,7 +42,8 @@ from starlette.concurrency import run_in_threadpool
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
     from dotenv import load_dotenv
-    load_dotenv(os.path.join(HERE, ".env"))
+    # Project settings in .env must override launcher defaults from run.bat.
+    load_dotenv(os.path.join(HERE, ".env"), override=True)
 except ImportError:
     pass
 
