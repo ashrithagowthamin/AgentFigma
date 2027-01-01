@@ -263,6 +263,7 @@ def health():
             "tau": TAU, "image_tokens": MAX_IMAGE_TOKENS,
             "backend": "mock" if MOCK or DQA_BACKEND == "mock" else DQA_BACKEND,
             "gemini_configured": bool(gemini_info["configured"]),
+            "figma_configured": bool(os.getenv("FIGMA_ACCESS_TOKEN", "").strip()),
             "report_backend": report_backend}
 
 
@@ -330,7 +331,11 @@ def figma_import(payload: dict = Body(...)):
         if not node_id:
             meta = requests.get(f"https://api.figma.com/v1/files/{key}", headers=headers, timeout=30)
             if meta.status_code != 200:
-                raise HTTPException(meta.status_code, "Figma could not open this file. Check sharing and token scope.")
+                if meta.status_code in (401, 403):
+                    raise HTTPException(meta.status_code, "Figma rejected the token or access. Check that the PAT has file_content:read and that your account can open this file.")
+                if meta.status_code == 404:
+                    raise HTTPException(404, "Figma file not found. Check the file URL/key and sharing permissions.")
+                raise HTTPException(meta.status_code, "Figma could not open this file.")
             document = meta.json().get("document", {})
             pages = document.get("children", []) if isinstance(document, dict) else []
             node_id = pages[0].get("id") if pages and isinstance(pages[0], dict) else None
