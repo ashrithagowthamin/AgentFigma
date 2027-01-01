@@ -743,15 +743,23 @@ def _generate(image_bytes, instruction, chosen, auto, local_fn):
             # The fine-tuned VQA adapter can stop after returning the title or
             # metadata. A short second pass gives it a focused opportunity to
             # emit the sections that make a dashboard report useful.
+            filter_labels = {str(x).split(":", 1)[0].strip().casefold()
+                             for x in (structure.get("filters", []) if isinstance(structure, dict) else [])}
+            suspicious_chart = any(
+                isinstance(chart, dict)
+                and str(chart.get("title", "")).strip().casefold() in filter_labels
+                and len(chart.get("key_values", [])) <= 1
+                for chart in (structure.get("charts", []) if isinstance(structure, dict) else [])
+            )
             if (chosen == "local" and isinstance(structure, dict)
-                    and not structure.get("kpis") and not structure.get("charts")):
+                    and (not structure.get("kpis") or not structure.get("charts") or suspicious_chart)):
                 try:
                     retry_raw = fn(image_bytes, EXTRACT_SYSTEM + "\n\n" + RECOVERY_EXTRACT_SCHEMA)
                     retry_parsed, retry_status = _parse_extraction_json(retry_raw)
                     retry_structure = _clean_structure(retry_parsed)
                     if isinstance(retry_structure, dict) and (retry_structure.get("kpis") or retry_structure.get("charts")):
                         for key in ("kpis", "charts"):
-                            if retry_structure.get(key):
+                            if retry_structure.get(key) and (key != "charts" or suspicious_chart or not structure.get(key)):
                                 structure[key] = retry_structure[key]
                         extraction_status = "partial" if "partial" in (extraction_status, retry_status) else "complete"
                 except Exception:
