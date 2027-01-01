@@ -1,5 +1,7 @@
 # DashboardQA on a normal computer (no GPU)
 
+For the model-focused technical report covering Qwen2-VL, the LoRA adapter, dataset, training evidence, evaluation, inference pipeline, OCR, Figma import, and limitations, see [`PROJECT_REPORT.md`](PROJECT_REPORT.md).
+
 Upload a dashboard screenshot, type a question, get the answer, or "Irrelevant" when the answer is not on the screen.
 The default question-answering and structured-report backend is Qwen2-VL-2B with your fine-tuned adapter on CPU. Reports are generated locally by default. Gemini remains an optional backend only when explicitly selected.
 
