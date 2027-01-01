@@ -14,6 +14,7 @@ Public API
                  image_bytes is None for the text-only reasoning step (the wrapper may then reuse the image).
         returns {report, report_markdown, structure, validation, backend, model, elapsed_s, cached}
 """
+import ast
 import hashlib
 import json
 import os
@@ -384,15 +385,46 @@ def _clean_structure(obj):
         return None
     user = obj.get("user") if isinstance(obj.get("user"), dict) else {}
     features = obj.get("additional_features") if isinstance(obj.get("additional_features"), dict) else {}
-    s = {"title": obj.get("title") if isinstance(obj.get("title"), str) else None,
-         "company": obj.get("company") if isinstance(obj.get("company"), str) else None,
-         "page": obj.get("page") if isinstance(obj.get("page"), str) else None,
-         "selected_period": obj.get("selected_period") if isinstance(obj.get("selected_period"), str) else None,
-         "user": {"name": user.get("name") if isinstance(user.get("name"), str) else None},
-         "navigation": [str(x) for x in obj.get("navigation", []) if x] if isinstance(obj.get("navigation"), list) else [],
+    def clean_text(value):
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        return None if value.lower() in {"null", "none", "n/a", "unknown"} else value
+
+    def clean_labels(value, include_value=False):
+        if not isinstance(value, list):
+            return []
+        result = []
+        for item in value:
+            if isinstance(item, str) and item.lstrip().startswith("{"):
+                try:
+                    parsed_item = ast.literal_eval(item)
+                    if isinstance(parsed_item, dict):
+                        item = parsed_item
+                except (SyntaxError, ValueError):
+                    pass
+            if isinstance(item, dict):
+                label = clean_text(item.get("label") or item.get("title") or item.get("name"))
+                if include_value:
+                    val = clean_text(item.get("value"))
+                    item_text = f"{label}: {val}" if label and val else label
+                else:
+                    item_text = label
+            else:
+                item_text = clean_text(str(item))
+            if item_text:
+                result.append(item_text)
+        return result
+
+    s = {"title": clean_text(obj.get("title")),
+         "company": clean_text(obj.get("company")),
+         "page": clean_text(obj.get("page")),
+         "selected_period": clean_text(obj.get("selected_period")),
+         "user": {"name": clean_text(user.get("name"))},
+         "navigation": clean_labels(obj.get("navigation")),
          "additional_features": {k: features.get(k) if isinstance(features.get(k), bool) else None
                                  for k in ("global_search", "notifications", "user_profile", "ask_ava_assistant")},
-         "filters": [str(x) for x in obj.get("filters", []) if x] if isinstance(obj.get("filters"), list) else [],
+         "filters": clean_labels(obj.get("filters"), include_value=True),
          "kpis": [], "charts": [], "tables": [], "components": [],
          "other_text": [str(x) for x in obj.get("other_text", []) if x] if isinstance(obj.get("other_text"), list) else []}
     for key, prefix in (("kpis", "K"), ("charts", "C"), ("tables", "T")):

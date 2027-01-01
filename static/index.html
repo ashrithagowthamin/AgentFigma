@@ -111,6 +111,9 @@
   .page-section { animation:pageIn .18s ease-out; } @keyframes pageIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
   .json-preview pre { background:#f7fbfa !important; color:#173247; border:1px solid #dcebe7 !important; }
   #jsonPagePre { background:#f7fbfa !important; color:#173247 !important; border:1px solid #dcebe7; }
+  /* Keep the workspace light and readable even when the operating system uses dark mode. */
+  :root { --bg:#f5faf9; --card:#fff; --text:#173247; --sub:#6b7f88; --line:#dcebe7; --accent:#07966f; --accent-d:#087e62;
+          --ok-bg:#dcfce7; --ok:#166534; --warn-bg:#fef3c7; --warn:#92400e; --err-bg:#fee2e2; --err:#991b1b; }
   .analyze-only-copy { display:none; }
   @media (max-width:900px) { .sidebar { width:72px; flex-basis:72px; padding:18px 8px; } .side-brand span:last-child,.side-nav button span:last-child,.side-footer { display:none; } .side-nav button { text-align:center; padding:12px 5px; } main { padding:22px 16px 35px; } .stat-grid { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:560px) { .stat-grid { grid-template-columns:1fr; } }
