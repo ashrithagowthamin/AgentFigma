@@ -240,7 +240,6 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const EXAMPLES = ["What is the total number of claims?", "What is the approval rate?", "Who is the logged-in user?", "What is the IRDAI license number?"];
 const REPORT_FOCUS = "Give a brief report on the uploaded image.";
 const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 let file = null, url = null, busy = false, timer = null, mode = "vqa", recognition = null, listening = false, voiceBusy = false;
@@ -273,11 +272,11 @@ function clearLatestReport() {
 
 function renderSuggestions(questions) {
   const root = $("chips"); root.replaceChildren();
-  const entries = questions && questions.length ? questions.slice(0, 6) : EXAMPLES;
+  const entries = questions && questions.length ? [...new Set(questions)].slice(0, 6) : [];
   entries.forEach(t => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t;
     b.onclick = () => { $("question").value = t; drafts[mode] = t; update(); $("question").focus(); }; root.appendChild(b); });
 }
-renderSuggestions(EXAMPLES);
+renderSuggestions([]);
 
 function update() {
   $("count").textContent = $("question").value.length;
@@ -324,6 +323,7 @@ function setFile(f, fromSample = false) {
   if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { show("err", "Unsupported file", "Please choose a PNG, JPG or WEBP image."); return; }
   if (f.size > 10 * 1024 * 1024) { show("err", "File too large", "The image must be 10 MB or smaller."); return; }
   clearLatestReport();
+  renderSuggestions([]);
   if (url) URL.revokeObjectURL(url);
   file = f; url = URL.createObjectURL(f);
   if (!fromSample) $("sampleSelect").value = "";
@@ -350,7 +350,7 @@ async function loadSamples() {
   }
 }
 async function chooseSample(name) {
-  if (!name) { clearFile(); renderSuggestions(EXAMPLES); return; }
+  if (!name) { clearFile(); renderSuggestions([]); return; }
   const sample = sampleCatalog.find(x => x.filename === name); if (!sample) return;
   try {
     const response = await fetch("/static/samples/" + encodeURIComponent(name));
@@ -514,6 +514,16 @@ function renderListSection(parent, title, entries, format) {
 }
 function renderStructuredReport(j) {
   const report = j.report;
+  const reportQuestions = [];
+  if (report && Array.isArray(report.kpis)) report.kpis.slice(0, 4).forEach(k => {
+    if (k.label) reportQuestions.push(`What is the ${String(k.label).toLowerCase()}?`);
+  });
+  if (report && Array.isArray(report.charts)) report.charts.slice(0, 2).forEach(c => {
+    if (c.title) reportQuestions.push(`What trend is shown in ${c.title}?`);
+  });
+  if (report?.user?.name) reportQuestions.push("Who is the logged-in user?");
+  if (report?.navigation?.length) reportQuestions.push("What sections are available in the navigation?");
+  renderSuggestions(reportQuestions);
   const result = $("result"); result.replaceChildren();
   const extractionStatus = j.json_report?.extraction?.status || "complete";
   const extractionLabel = extractionStatus === "partial" ? "Partial JSON · recovered fields"
