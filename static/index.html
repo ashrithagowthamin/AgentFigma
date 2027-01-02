@@ -183,7 +183,7 @@
     </section>
     <div class="output-column">
       <section class="card" aria-live="polite" aria-labelledby="h3">
-        <h2 id="h3">Answer / Report</h2>
+        <h2 id="h3">JSON report</h2>
         <div id="result"><div class="hint">Upload an image and ask a question to get started.</div></div>
       </section>
       <section class="card hist" id="histSection" hidden>
@@ -614,6 +614,11 @@ function renderStructuredReport(j) {
     details.appendChild(pre); result.appendChild(details);
     $("jsonEmpty").hidden = true; $("jsonPagePre").hidden = false; $("jsonPagePre").textContent = JSON.stringify(latestJsonReport, null, 2);
   }
+  // The report result is intentionally JSON-only. Keep only the machine-readable
+  // JSON block and the export actions in the generated-report panel.
+  Array.from(result.children).forEach(child => {
+    if (!child.classList.contains("json-preview") && !child.classList.contains("report-actions")) child.remove();
+  });
   $("reportsEmpty").hidden = true;
 }
 function renderAnswer(j) {
